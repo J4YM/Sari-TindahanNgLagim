@@ -15,6 +15,8 @@ namespace Tindahan.Register
         [SerializeField] private CashRegister register;
 
         [Header("Panels")]
+        [SerializeField, Tooltip("Optional: shown when a sale starts (the night scene hides the register between customers).")]
+        private GameObject registerPanel;
         [SerializeField] private GameObject feedbackPanel;  // shown after the sale
 
         [Header("Order items")]
@@ -42,6 +44,7 @@ namespace Tindahan.Register
 
         private void OnSaleStarted(Order order)
         {
+            if (registerPanel != null) registerPanel.SetActive(true);
             feedbackPanel.SetActive(false);
 
             // The customer drops their money on the counter right away.

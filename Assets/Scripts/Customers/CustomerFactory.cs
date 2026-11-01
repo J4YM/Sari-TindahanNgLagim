@@ -1,0 +1,95 @@
+using System.Collections.Generic;
+using Tindahan.Data;
+using Tindahan.Register;
+using UnityEngine;
+
+namespace Tindahan.Customers
+{
+    /// <summary>
+    /// Builds a Customer from a template: body, order, payment and tells.
+    /// It refuses to build a customer that breaks the fairness rules.
+    /// Uses a plain capsule when the archetype has no model yet, so the game is playable without art.
+    /// </summary>
+    public static class CustomerFactory
+    {
+        /// <summary>Returns null (and logs why) if the template is unfair or no order can be made.</summary>
+        public static Customer Create(CustomerTemplateSO template, NightSO night, ContentDatabase db,
+                                      ICollection<TellSO> taught, System.Random rng, Vector3 position)
+        {
+            if (!FairnessRules.IsTemplateFair(template, taught, out string reason))
+            {
+                Debug.LogWarning("CustomerFactory skipped an unfair customer: " + reason);
+                return null;
+            }
+
+            Order order = OrderGenerator.Generate(night, template, db.products, rng);
+            if (order == null)
+            {
+                Debug.LogWarning("CustomerFactory: no products available on night " + night.nightNo);
+                return null;
+            }
+            MoneyTray tendered = OrderGenerator.BuildPayment(order.TotalDue, template, db.denominations, rng);
+
+            GameObject body = CreateBody(template);
+            body.transform.position = position;
+            var customer = body.AddComponent<Customer>();
+            customer.Init(template, night, order, tendered);
+
+            // A monster gets its creature's tells. A human gets at most one harmless red herring.
+            if (template.IsMonster)
+            {
+                foreach (CreatureTell ct in template.creature.tells)
+                    if (ct.tell != null) AddTell(customer, ct.tell);
+            }
+            else if (template.redHerringTell != null)
+            {
+                AddTell(customer, template.redHerringTell);
+            }
+            return customer;
+        }
+
+        // Picks the right tell component from the tell's detect tool and type.
+        private static void AddTell(Customer customer, TellSO tell)
+        {
+            TellEffect effect;
+            switch (tell.detectTool)
+            {
+                case DetectTool.Mirror: effect = customer.gameObject.AddComponent<MirrorTell>(); break;
+                case DetectTool.Shadow: effect = customer.gameObject.AddComponent<ShadowTell>(); break;
+                case DetectTool.Flashlight: effect = customer.gameObject.AddComponent<FlashlightEyesTell>(); break;
+                case DetectTool.Salt:
+                case DetectTool.Garlic: effect = customer.gameObject.AddComponent<CounterFlinchTell>(); break;
+                case DetectTool.MoneyCheck: effect = customer.gameObject.AddComponent<MoneyTell>(); break;
+                default:
+                    effect = tell.tellType == TellType.Audio
+                        ? (TellEffect)customer.gameObject.AddComponent<AudioTell>()
+                        : customer.gameObject.AddComponent<GenericTell>();
+                    break;
+            }
+            effect.Setup(tell, customer);
+            effect.ApplyPassive(tell.subtlety);
+            customer.AddTell(effect);
+        }
+
+        private static GameObject CreateBody(CustomerTemplateSO template)
+        {
+            ArchetypeSO archetype = template.archetype;
+            if (archetype != null && archetype.model != null)
+                return Object.Instantiate(archetype.model);
+
+            // Placeholder: a coloured capsule. The colour comes from the archetype name so each look is distinct.
+            var root = new GameObject("Customer_" + template.displayName);
+            GameObject capsule = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            capsule.name = "Body";
+            Collider col = capsule.GetComponent<Collider>();
+            if (Application.isPlaying) Object.Destroy(col); else Object.DestroyImmediate(col);
+            capsule.transform.SetParent(root.transform, false);
+            capsule.transform.localPosition = new Vector3(0f, 1f, 0f);
+
+            string key = archetype != null ? archetype.archetypeName : template.displayName;
+            float hue = (Mathf.Abs((key ?? "").GetHashCode()) % 100) / 100f;
+            capsule.GetComponent<Renderer>().material.color = Color.HSVToRGB(hue, 0.45f, 0.85f);
+            return root;
+        }
+    }
+}

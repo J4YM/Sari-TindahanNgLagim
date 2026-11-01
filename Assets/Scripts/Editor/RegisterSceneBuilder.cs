@@ -23,7 +23,8 @@ namespace Tindahan.EditorTools
     /// </summary>
     public static class RegisterSceneBuilder
     {
-        private const string ScenePath = "Assets/Scenes/RegisterTest.unity";
+        private const string RegisterScenePath = "Assets/Scenes/RegisterTest.unity";
+        private const string NightScenePath = "Assets/Scenes/NightTest.unity";
         private const string PrefabFolder = "Assets/Prefabs";
         private const string ItemPrefabPath = PrefabFolder + "/OrderItem.prefab";
 
@@ -31,7 +32,12 @@ namespace Tindahan.EditorTools
         private static readonly Color ButtonColor = new Color(0.25f, 0.35f, 0.25f, 1f);
 
         [MenuItem("Tindahan/Build Register Test Scene")]
-        public static void Build()
+        public static void Build() => BuildScene(false);
+
+        [MenuItem("Tindahan/Build Night Test Scene")]
+        public static void BuildNight() => BuildScene(true);
+
+        private static void BuildScene(bool night)
         {
             if (TMP_Settings.instance == null)
             {
@@ -69,10 +75,15 @@ namespace Tindahan.EditorTools
             var registerGO = new GameObject("CashRegister", typeof(CashRegister));
             var register = registerGO.GetComponent<CashRegister>();
 
+            // The debug starter makes random sales without customers. The night scene has real customers instead.
+            RegisterDebugStarter starter = null;
+            if (!night)
+            {
             var starterGO = new GameObject("DebugStarter", typeof(RegisterDebugStarter));
-            var starter = starterGO.GetComponent<RegisterDebugStarter>();
+            starter = starterGO.GetComponent<RegisterDebugStarter>();
             SetRef(starter, "database", database);
             SetRef(starter, "register", register);
+            }
 
             // --- canvas ---
             var canvasGO = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -87,19 +98,30 @@ namespace Tindahan.EditorTools
             RectTransform root = NewRect("RegisterUI", canvas, 0, 0, 1, 1);
             var ui = root.gameObject.AddComponent<CashRegisterUI>();
 
+            // Night scene: the 3D stage and the HUD go first (drawn underneath). The register panels are
+            // grouped in one panel that only appears while a human is being served.
+            RectTransform regParent = root;
+            if (night)
+            {
+                NightSceneBuilder.Build(cam.GetComponent<Camera>(), root, database, register);
+                regParent = NewPanel("RegisterPanel", root, 0, 0, 1, 1);
+                regParent.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.05f, 0.96f);
+                SetRef(ui, "registerPanel", regParent.gameObject);
+            }
+
             // --- customer's bayad, always visible at the top ---
-            TMP_Text tendered = NewText("TenderedText", root, "", 56, 0.03f, 0.88f, 0.97f, 0.98f);
+            TMP_Text tendered = NewText("TenderedText", regParent, "", 56, 0.03f, 0.88f, 0.97f, 0.98f);
             tendered.color = new Color(1f, 0.9f, 0.4f);
 
             // --- order items (left) ---
-            RectTransform items = NewPanel("Items", root, 0.03f, 0.10f, 0.40f, 0.85f);
+            RectTransform items = NewPanel("Items", regParent, 0.03f, 0.10f, 0.40f, 0.85f);
             var itemLayout = items.gameObject.AddComponent<VerticalLayoutGroup>();
             itemLayout.spacing = 10; itemLayout.padding = new RectOffset(10, 10, 10, 10);
             itemLayout.childControlHeight = true; itemLayout.childControlWidth = true;
             itemLayout.childForceExpandHeight = false;
 
             // --- the one keypad (right): type the total, press OK, type the sukli, press OK ---
-            RectTransform keypadPanel = NewPanel("KeypadPanel", root, 0.45f, 0.03f, 0.97f, 0.86f);
+            RectTransform keypadPanel = NewPanel("KeypadPanel", regParent, 0.45f, 0.03f, 0.97f, 0.86f);
             var keypad = keypadPanel.gameObject.AddComponent<KeypadUI>();
             TMP_Text prompt = NewText("PromptText", keypadPanel, "", 44, 0.05f, 0.89f, 0.95f, 0.99f);
             prompt.color = new Color(0.7f, 0.9f, 0.7f);
@@ -128,7 +150,17 @@ namespace Tindahan.EditorTools
             RectTransform nextRt = (RectTransform)next.transform;
             nextRt.anchorMin = new Vector2(0.3f, 0.05f); nextRt.anchorMax = new Vector2(0.7f, 0.3f);
             nextRt.offsetMin = nextRt.offsetMax = Vector2.zero;
-            UnityEventTools.AddPersistentListener(next.onClick, starter.NewSale);
+            if (night)
+            {
+                // After the sale, close the result and the register and go back to watching the customers.
+                UnityEventTools.AddBoolPersistentListener(next.onClick, feedback.gameObject.SetActive, false);
+                UnityEventTools.AddBoolPersistentListener(next.onClick, regParent.gameObject.SetActive, false);
+                next.GetComponentInChildren<TMP_Text>().text = "OK";
+            }
+            else
+            {
+                UnityEventTools.AddPersistentListener(next.onClick, starter.NewSale);
+            }
             feedback.gameObject.SetActive(false);
 
             // --- order item prefab ---
@@ -143,8 +175,10 @@ namespace Tindahan.EditorTools
             SetRef(ui, "feedbackText", feedbackText);
 
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log("Register test scene saved to " + ScenePath + ". Press Play.");
+            string scenePath = night ? NightScenePath : RegisterScenePath;
+            if (night) regParent.gameObject.SetActive(false); // shown when a sale starts
+            EditorSceneManager.SaveScene(scene, scenePath);
+            Debug.Log("Test scene saved to " + scenePath + ". Press Play.");
         }
 
         // ------------------------------------------------------------ prefab
@@ -169,7 +203,7 @@ namespace Tindahan.EditorTools
 
         // ------------------------------------------------------------ small UI helpers
 
-        private static RectTransform NewRect(string name, Transform parent, float xMin, float yMin, float xMax, float yMax)
+        internal static RectTransform NewRect(string name, Transform parent, float xMin, float yMin, float xMax, float yMax)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -180,14 +214,14 @@ namespace Tindahan.EditorTools
             return rt;
         }
 
-        private static RectTransform NewPanel(string name, Transform parent, float xMin, float yMin, float xMax, float yMax)
+        internal static RectTransform NewPanel(string name, Transform parent, float xMin, float yMin, float xMax, float yMax)
         {
             RectTransform rt = NewRect(name, parent, xMin, yMin, xMax, yMax);
             rt.gameObject.AddComponent<Image>().color = PanelColor;
             return rt;
         }
 
-        private static TMP_Text NewText(string name, RectTransform parent, string text, float size,
+        internal static TMP_Text NewText(string name, RectTransform parent, string text, float size,
                                         float xMin, float yMin, float xMax, float yMax)
         {
             RectTransform rt = NewRect(name, parent, xMin, yMin, xMax, yMax);
@@ -200,7 +234,7 @@ namespace Tindahan.EditorTools
             return t;
         }
 
-        private static Button NewButton(string name, Transform parent, string label)
+        internal static Button NewButton(string name, Transform parent, string label)
         {
             var go = new GameObject("Button_" + name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
@@ -210,7 +244,7 @@ namespace Tindahan.EditorTools
         }
 
         /// <summary>Sets a private [SerializeField] on a component, the same way the Inspector does.</summary>
-        private static void SetRef(Object target, string field, Object value)
+        internal static void SetRef(Object target, string field, Object value)
         {
             var so = new SerializedObject(target);
             SerializedProperty prop = so.FindProperty(field);
