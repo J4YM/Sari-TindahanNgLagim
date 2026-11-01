@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea75f19edc85f714ba99036032710434, type: 3}
+  m_Name: Customer_Human_TricycleDriver
+  m_EditorClassIdentifier: 
+  guid: 6004d095d7bb4594892545745214fbfb
+  archetype: {fileID: 11400000, guid: 995fae472e31023489bab1121ae7b547, type: 2}
+  creature: {fileID: 0}
+  displayName: Tricycle driver
+  patienceSec: 30
+  preferredCategory: {fileID: 0}
+  redHerringTell: {fileID: 0}
+  dialogue: []

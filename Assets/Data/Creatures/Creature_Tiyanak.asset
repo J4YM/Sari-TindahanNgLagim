@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a278f2eb535d4f4792feb2815ff71a1, type: 3}
+  m_Name: Creature_Tiyanak
+  m_EditorClassIdentifier: 
+  guid: dab73223536b4c0da5dde32322be00ae
+  creatureName: Tiyanak
+  regionOrigin: Luzon
+  loreSummary: 'TODO: write lore (check against folklore sources).'
+  threatLevel: 3
+  counterTool: 0
+  tells:
+  - tell: {fileID: 11400000, guid: be5bda97837aeb84286859e746b396eb, type: 2}
+    isPrimary: 1
+  - tell: {fileID: 11400000, guid: f40d069d62e5e054a863222a9aec8dfd, type: 2}
+    isPrimary: 0
+  attackAnim: {fileID: 0}
+  bestiaryArt: {fileID: 0}

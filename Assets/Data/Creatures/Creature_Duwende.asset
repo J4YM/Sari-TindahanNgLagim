@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a278f2eb535d4f4792feb2815ff71a1, type: 3}
+  m_Name: Creature_Duwende
+  m_EditorClassIdentifier: 
+  guid: 80ff67ab23cc4f6aa96735b8750ebbe1
+  creatureName: Duwende
+  regionOrigin: Nationwide
+  loreSummary: 'TODO: write lore (check against folklore sources).'
+  threatLevel: 2
+  counterTool: 0
+  tells:
+  - tell: {fileID: 11400000, guid: cae2070d9fe86c24183866587df21ea8, type: 2}
+    isPrimary: 1
+  - tell: {fileID: 11400000, guid: cd038f43bf35ff64598d0cf54fed76a0, type: 2}
+    isPrimary: 0
+  attackAnim: {fileID: 0}
+  bestiaryArt: {fileID: 0}

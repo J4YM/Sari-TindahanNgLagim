@@ -1,0 +1,227 @@
+using TMPro;
+using Tindahan.Data;
+using Tindahan.Debugging;
+using Tindahan.Register;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Tindahan.EditorTools
+{
+    /// <summary>
+    /// Menu: Tindahan > Build Register Test Scene.
+    /// Creates a playable scene (Assets/Scenes/RegisterTest.unity) with the whole cash register UI
+    /// wired up, so you can test the change-making flow without building the canvas by hand.
+    /// Needs: seed data (Tindahan > Generate Seed Data) and TextMeshPro essentials imported.
+    /// The layout is plain and ugly on purpose; real art comes later.
+    /// </summary>
+    public static class RegisterSceneBuilder
+    {
+        private const string ScenePath = "Assets/Scenes/RegisterTest.unity";
+        private const string PrefabFolder = "Assets/Prefabs";
+        private const string ItemPrefabPath = PrefabFolder + "/OrderItem.prefab";
+
+        private static readonly Color PanelColor = new Color(0.1f, 0.12f, 0.1f, 0.9f);
+        private static readonly Color ButtonColor = new Color(0.25f, 0.35f, 0.25f, 1f);
+
+        [MenuItem("Tindahan/Build Register Test Scene")]
+        public static void Build()
+        {
+            if (TMP_Settings.instance == null)
+            {
+                EditorUtility.DisplayDialog("TextMeshPro needed",
+                    "Import the essentials first: Window > TextMeshPro > Import TMP Essential Resources. Then run this menu again.", "OK");
+                return;
+            }
+
+            var database = AssetDatabase.LoadAssetAtPath<ContentDatabase>("Assets/Data/ContentDatabase.asset");
+            if (database == null)
+            {
+                EditorUtility.DisplayDialog("Seed data needed",
+                    "Run Tindahan > Generate Seed Data first.", "OK");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // Creating a new scene unloads unused assets, which makes the reference loaded above stale.
+            // Load the database again so the reference we save into the scene is valid.
+            database = AssetDatabase.LoadAssetAtPath<ContentDatabase>("Assets/Data/ContentDatabase.asset");
+
+            // --- camera (so Unity does not warn "no cameras rendering") ---
+            var cam = new GameObject("Main Camera", typeof(Camera));
+            cam.tag = "MainCamera";
+            cam.GetComponent<Camera>().backgroundColor = new Color(0.05f, 0.08f, 0.05f);
+            cam.GetComponent<Camera>().clearFlags = CameraClearFlags.SolidColor;
+
+            // --- EventSystem: sends mouse AND touch input to the UI through the Input System ---
+            var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            es.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
+
+            // --- logic objects ---
+            var registerGO = new GameObject("CashRegister", typeof(CashRegister));
+            var register = registerGO.GetComponent<CashRegister>();
+
+            var starterGO = new GameObject("DebugStarter", typeof(RegisterDebugStarter));
+            var starter = starterGO.GetComponent<RegisterDebugStarter>();
+            SetRef(starter, "database", database);
+            SetRef(starter, "register", register);
+
+            // --- canvas ---
+            var canvasGO = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasGO.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGO.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            Transform canvas = canvasGO.transform;
+
+            // The root of our UI. CashRegisterUI lives here because this object stays active.
+            RectTransform root = NewRect("RegisterUI", canvas, 0, 0, 1, 1);
+            var ui = root.gameObject.AddComponent<CashRegisterUI>();
+
+            // --- customer's bayad, always visible at the top ---
+            TMP_Text tendered = NewText("TenderedText", root, "", 56, 0.03f, 0.88f, 0.97f, 0.98f);
+            tendered.color = new Color(1f, 0.9f, 0.4f);
+
+            // --- order items (left) ---
+            RectTransform items = NewPanel("Items", root, 0.03f, 0.10f, 0.40f, 0.85f);
+            var itemLayout = items.gameObject.AddComponent<VerticalLayoutGroup>();
+            itemLayout.spacing = 10; itemLayout.padding = new RectOffset(10, 10, 10, 10);
+            itemLayout.childControlHeight = true; itemLayout.childControlWidth = true;
+            itemLayout.childForceExpandHeight = false;
+
+            // --- the one keypad (right): type the total, press OK, type the sukli, press OK ---
+            RectTransform keypadPanel = NewPanel("KeypadPanel", root, 0.45f, 0.03f, 0.97f, 0.86f);
+            var keypad = keypadPanel.gameObject.AddComponent<KeypadUI>();
+            TMP_Text prompt = NewText("PromptText", keypadPanel, "", 44, 0.05f, 0.89f, 0.95f, 0.99f);
+            prompt.color = new Color(0.7f, 0.9f, 0.7f);
+            TMP_Text display = NewText("Display", keypadPanel, "₱0", 72, 0.05f, 0.76f, 0.95f, 0.88f);
+            SetRef(keypad, "register", register);
+            SetRef(keypad, "display", display);
+            SetRef(keypad, "promptText", prompt);
+
+            RectTransform grid = NewRect("Keys", keypadPanel, 0.05f, 0.03f, 0.95f, 0.74f);
+            var gridLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
+            gridLayout.cellSize = new Vector2(250, 105);
+            gridLayout.spacing = new Vector2(12, 10);
+            gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            gridLayout.constraintCount = 3;
+            gridLayout.childAlignment = TextAnchor.UpperCenter;
+            foreach (string key in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "<", "C", "OK" })
+            {
+                Button b = NewButton(key, grid, key);
+                UnityEventTools.AddStringPersistentListener(b.onClick, keypad.Press, key);
+            }
+
+            // --- feedback panel (after Give), drawn last so it sits on top ---
+            RectTransform feedback = NewPanel("FeedbackPanel", root, 0.25f, 0.3f, 0.75f, 0.7f);
+            TMP_Text feedbackText = NewText("FeedbackText", feedback, "", 44, 0.05f, 0.35f, 0.95f, 0.95f);
+            Button next = NewButton("Next", feedback, "Next customer");
+            RectTransform nextRt = (RectTransform)next.transform;
+            nextRt.anchorMin = new Vector2(0.3f, 0.05f); nextRt.anchorMax = new Vector2(0.7f, 0.3f);
+            nextRt.offsetMin = nextRt.offsetMax = Vector2.zero;
+            UnityEventTools.AddPersistentListener(next.onClick, starter.NewSale);
+            feedback.gameObject.SetActive(false);
+
+            // --- order item prefab ---
+            OrderItemView itemPrefab = CreateItemPrefab();
+
+            // --- wire CashRegisterUI ---
+            SetRef(ui, "register", register);
+            SetRef(ui, "feedbackPanel", feedback.gameObject);
+            SetRef(ui, "itemContainer", items);
+            SetRef(ui, "itemPrefab", itemPrefab);
+            SetRef(ui, "tenderedText", tendered);
+            SetRef(ui, "feedbackText", feedbackText);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            Debug.Log("Register test scene saved to " + ScenePath + ". Press Play.");
+        }
+
+        // ------------------------------------------------------------ prefab
+
+        private static OrderItemView CreateItemPrefab()
+        {
+            if (!AssetDatabase.IsValidFolder(PrefabFolder)) AssetDatabase.CreateFolder("Assets", "Prefabs");
+
+            var go = new GameObject("OrderItem", typeof(RectTransform), typeof(Image),
+                                    typeof(LayoutElement), typeof(OrderItemView));
+            go.GetComponent<Image>().color = new Color(0.3f, 0.3f, 0.25f, 1f);
+            go.GetComponent<LayoutElement>().preferredHeight = 130;
+            TMP_Text label = NewText("Label", (RectTransform)go.transform, "", 30, 0.03f, 0.03f, 0.97f, 0.97f);
+            label.alignment = TextAlignmentOptions.Left;
+            label.raycastTarget = false;
+            SetRef(go.GetComponent<OrderItemView>(), "label", label);
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(go, ItemPrefabPath);
+            Object.DestroyImmediate(go);
+            return saved.GetComponent<OrderItemView>();
+        }
+
+        // ------------------------------------------------------------ small UI helpers
+
+        private static RectTransform NewRect(string name, Transform parent, float xMin, float yMin, float xMax, float yMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(xMin, yMin);
+            rt.anchorMax = new Vector2(xMax, yMax);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            return rt;
+        }
+
+        private static RectTransform NewPanel(string name, Transform parent, float xMin, float yMin, float xMax, float yMax)
+        {
+            RectTransform rt = NewRect(name, parent, xMin, yMin, xMax, yMax);
+            rt.gameObject.AddComponent<Image>().color = PanelColor;
+            return rt;
+        }
+
+        private static TMP_Text NewText(string name, RectTransform parent, string text, float size,
+                                        float xMin, float yMin, float xMax, float yMax)
+        {
+            RectTransform rt = NewRect(name, parent, xMin, yMin, xMax, yMax);
+            var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            t.text = text;
+            t.fontSize = size;
+            t.color = Color.white;
+            t.alignment = TextAlignmentOptions.Center;
+            t.enableAutoSizing = false;
+            return t;
+        }
+
+        private static Button NewButton(string name, Transform parent, string label)
+        {
+            var go = new GameObject("Button_" + name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = ButtonColor;
+            NewText("Label", (RectTransform)go.transform, label, 44, 0, 0, 1, 1).raycastTarget = false;
+            return go.GetComponent<Button>();
+        }
+
+        /// <summary>Sets a private [SerializeField] on a component, the same way the Inspector does.</summary>
+        private static void SetRef(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty prop = so.FindProperty(field);
+            if (prop == null) { Debug.LogError($"{target.GetType().Name} has no field '{field}'."); return; }
+            prop.objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(target); // without this Unity may skip saving the change
+
+            // Check it really stuck, so a silent failure shows up here and not as a runtime error.
+            if (value != null && prop.objectReferenceValue != value)
+                Debug.LogError($"Could not assign '{field}' on {target.GetType().Name}. Assign it in the Inspector.", target);
+        }
+    }
+}

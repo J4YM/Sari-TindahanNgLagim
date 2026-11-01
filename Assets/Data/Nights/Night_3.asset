@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0709901ed1e18348ac799725f254b66, type: 3}
+  m_Name: Night_3
+  m_EditorClassIdentifier: 
+  guid: c1e2efc74e9140a69c7ab0b9edabd881
+  nightNo: 3
+  startHour: 22
+  endHour: 28
+  customerCount: 10
+  anomalyRatio: 0.35
+  maxItemsPerOrder: 4
+  mathMode: 2
+  calculatorAllowed: 0
+  hasBrownout: 0
+  hintsAllowed: 2
+  idRequired: 0
+  rules:
+  - taughtTell: {fileID: 11400000, guid: 9abe9bdcbb4cf6f48a4e66a2a527ac0e, type: 2}
+    textFil: May asin at bawang sa ilalim ng counter. Subukan sila.
+    textEn: Salt and garlic are under the counter. Try them.
+  spawns: []

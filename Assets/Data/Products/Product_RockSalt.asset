@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cb413820ee1dcd4d98bd8e7c906e88d, type: 3}
+  m_Name: Product_RockSalt
+  m_EditorClassIdentifier: 
+  guid: 6360ed56511c498c91837a34053347c1
+  category: {fileID: 11400000, guid: 353a5d59c1eb32942bbf9ed2c8a5bafc, type: 2}
+  productName: Rock salt
+  localName: Asin
+  priceCentavos: 1000
+  depositCentavos: 0
+  isTingi: 0
+  unitLabel: pack
+  unlockNight: 3
+  prefab: {fileID: 0}
+  icon: {fileID: 0}

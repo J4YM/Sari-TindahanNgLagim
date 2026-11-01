@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea75f19edc85f714ba99036032710434, type: 3}
+  m_Name: Customer_Tiyanak
+  m_EditorClassIdentifier: 
+  guid: d4665d3c039d4745bf53bc4ac8310800
+  archetype: {fileID: 11400000, guid: b8ea16907c570ae41b35e0986eb093ee, type: 2}
+  creature: {fileID: 11400000, guid: 9a53277650a8fe541bd56f34ed015e1c, type: 2}
+  displayName: Lost child
+  patienceSec: 30
+  preferredCategory: {fileID: 0}
+  redHerringTell: {fileID: 0}
+  dialogue: []

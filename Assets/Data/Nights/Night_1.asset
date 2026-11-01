@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0709901ed1e18348ac799725f254b66, type: 3}
+  m_Name: Night_1
+  m_EditorClassIdentifier: 
+  guid: 71ba3078e3684e2ba24789f7d450a6dc
+  nightNo: 1
+  startHour: 22
+  endHour: 28
+  customerCount: 6
+  anomalyRatio: 0.25
+  maxItemsPerOrder: 2
+  mathMode: 0
+  calculatorAllowed: 0
+  hasBrownout: 0
+  hintsAllowed: 3
+  idRequired: 0
+  rules:
+  - taughtTell: {fileID: 11400000, guid: 4cff6ec451421e54c8059b181eca2fe3, type: 2}
+    textFil: Tingnan ang salamin. Huwag pagbilhan ang walang repleksyon.
+    textEn: Check the mirror. Never sell to someone with no reflection.
+  spawns: []

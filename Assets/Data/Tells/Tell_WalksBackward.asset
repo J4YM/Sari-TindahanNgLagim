@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e0ba6ec7e465c94cb6e7301692e8587, type: 3}
+  m_Name: Tell_WalksBackward
+  m_EditorClassIdentifier: 
+  guid: 06df3a26afdf43a79e77321ffa7ec705
+  tellType: 3
+  description: Walks in backward.
+  subtlety: 1
+  detectTool: 0

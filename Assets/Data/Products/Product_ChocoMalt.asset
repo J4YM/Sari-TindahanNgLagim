@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cb413820ee1dcd4d98bd8e7c906e88d, type: 3}
+  m_Name: Product_ChocoMalt
+  m_EditorClassIdentifier: 
+  guid: 255a3372c56f424dab86f94fafb7b3de
+  category: {fileID: 11400000, guid: 164fb580c16c4804988c123de019c6a4, type: 2}
+  productName: Chocolate malt sachet
+  localName: Tsokolate
+  priceCentavos: 900
+  depositCentavos: 0
+  isTingi: 1
+  unitLabel: sachet
+  unlockNight: 2
+  prefab: {fileID: 0}
+  icon: {fileID: 0}

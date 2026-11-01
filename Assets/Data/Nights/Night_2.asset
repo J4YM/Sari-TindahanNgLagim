@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0709901ed1e18348ac799725f254b66, type: 3}
+  m_Name: Night_2
+  m_EditorClassIdentifier: 
+  guid: 181b2f126e1d446aa8b316ff5b4e8311
+  nightNo: 2
+  startHour: 22
+  endHour: 28
+  customerCount: 8
+  anomalyRatio: 0.3
+  maxItemsPerOrder: 3
+  mathMode: 1
+  calculatorAllowed: 0
+  hasBrownout: 0
+  hintsAllowed: 3
+  idRequired: 0
+  rules:
+  - taughtTell: {fileID: 11400000, guid: f40d069d62e5e054a863222a9aec8dfd, type: 2}
+    textFil: Huwag pagbilhan ang walang anino. Suriin din ang pera.
+    textEn: Never sell to someone with no shadow. Check the money too.
+  spawns: []

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 806b64812b945ca448f341f79bae356c, type: 3}
+  m_Name: Archetype_Lola
+  m_EditorClassIdentifier: 
+  guid: 69ab449423564f7ab319c80a8af60194
+  archetypeName: Lola
+  ageGroup: 3
+  isSuki: 0
+  model: {fileID: 0}
+  voice: {fileID: 0}
