@@ -1,18 +1,9 @@
+using System.Collections.Generic;
 using Tindahan.Data;
+using Tindahan.Loc;
 
 namespace Tindahan.Register
 {
-    /// <summary>A message in both languages. The UI shows both, so players learn either.</summary>
-    public readonly struct BilingualText
-    {
-        public readonly string Fil;
-        public readonly string En;
-
-        public BilingualText(string fil, string en) { Fil = fil; En = en; }
-
-        public override string ToString() => Fil + "\n" + En;
-    }
-
     /// <summary>
     /// Everything that happened in one sale. SaveService will copy this into the
     /// SALE, SALE_ITEM and CHANGE_PIECE rows.
@@ -71,26 +62,17 @@ namespace Tindahan.Register
             SecondsTaken = secondsTaken;
         }
 
-        /// <summary>Tells the player which step was wrong, in Filipino and English.</summary>
-        public BilingualText GetFeedback()
+        /// <summary>Tells the player which step was wrong, in the current language.</summary>
+        public string GetFeedback()
         {
-            if (TotalCorrect && ChangeCorrect)
-                return new BilingualText("Tama! Salamat po.", "Correct! Thank you.");
+            if (TotalCorrect && ChangeCorrect) return UiText.Get(K.FeedbackCorrect);
 
-            string fil = "";
-            string en = "";
+            var lines = new List<string>();
             if (!TotalCorrect)
-            {
-                fil += $"Mali ang total. Dapat {Money.Format(TotalDue)}, hindi {Money.Format(TotalEntered)}.";
-                en += $"Wrong total. It should be {Money.Format(TotalDue)}, not {Money.Format(TotalEntered)}.";
-            }
+                lines.Add(UiText.Get(K.FeedbackWrongTotal, Money.Format(TotalDue), Money.Format(TotalEntered)));
             if (!ChangeCorrect)
-            {
-                if (fil.Length > 0) { fil += "\n"; en += "\n"; }
-                fil += $"Mali ang sukli. Dapat {Money.Format(ChangeExpected)}, nabigay mo ay {Money.Format(ChangeGiven)}.";
-                en += $"Wrong change. It should be {Money.Format(ChangeExpected)}, you gave {Money.Format(ChangeGiven)}.";
-            }
-            return new BilingualText(fil, en);
+                lines.Add(UiText.Get(K.FeedbackWrongChange, Money.Format(ChangeExpected), Money.Format(ChangeGiven)));
+            return string.Join("\n", lines);
         }
     }
 }

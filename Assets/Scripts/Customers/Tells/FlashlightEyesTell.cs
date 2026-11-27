@@ -27,7 +27,7 @@ namespace Tindahan.Customers
                 eye.transform.localPosition = new Vector3(x, 1.65f, -0.42f);
                 eye.transform.localScale = Vector3.one * 0.1f;
                 Renderer r = eye.GetComponent<Renderer>();
-                r.material.color = color;
+                RendererTint.SetColor(r, color);
                 r.shadowCastingMode = ShadowCastingMode.Off;
             }
             eyes.SetActive(false); // hidden until the flashlight hits the face

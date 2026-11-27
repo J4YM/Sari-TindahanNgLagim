@@ -16,5 +16,5 @@ MonoBehaviour:
   archetypeName: Kid on an errand
   ageGroup: 0
   isSuki: 0
-  model: {fileID: 0}
+  model: {fileID: 4814140183114437194, guid: 181382119e930e24e95828a5b8e3e32a, type: 3}
   voice: {fileID: 0}

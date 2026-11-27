@@ -16,5 +16,7 @@ namespace Tindahan.Customers
         public string ToolsUsed;   // e.g. "Mirror,Flashlight"
         public int HintsUsed;
         public SaleResult Sale;    // only when the player served a human
+        public CreatureSO IdentifiedCreature; // the creature the player named, or null
+        public bool? IdCorrect;    // null when the player did not guess
     }
 }

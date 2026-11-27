@@ -15,7 +15,9 @@ MonoBehaviour:
   guid: 70f640828a584168b9c6c180308c2856
   creatureName: Tikbalang
   regionOrigin: Luzon
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: A tall, long-limbed creature with the head of a horse, from Tagalog
+    folklore. It misleads travelers on forest and mountain paths so they walk in
+    circles. A well-known remedy is to wear your shirt inside out.
   threatLevel: 3
   counterTool: 3
   tells:
@@ -25,5 +27,9 @@ MonoBehaviour:
     isPrimary: 0
   - tell: {fileID: 11400000, guid: 638eb4c72fe6c9f49bac6259e1642d5f, type: 2}
     isPrimary: 0
+  model: {fileID: 4814140183114437194, guid: 7124631096c108249b85375dc7a6de9c, type: 3}
+  modelHeight: 2.4
+  modelFloatHeight: 0
+  jumpscareSound: {fileID: 0}
   attackAnim: {fileID: 0}
   bestiaryArt: {fileID: 0}

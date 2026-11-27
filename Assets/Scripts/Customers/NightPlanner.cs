@@ -13,6 +13,9 @@ namespace Tindahan.Customers
     /// </summary>
     public static class NightPlanner
     {
+        /// <summary>The first night on which a scared child appears.</summary>
+        public const int ScaredKidFirstNight = 2;
+
         /// <summary>Every tell taught by the rule notes of nights 1..nightNo.</summary>
         public static HashSet<TellSO> TaughtTells(ContentDatabase db, int nightNo)
         {
@@ -47,21 +50,29 @@ namespace Tindahan.Customers
             // 2) Otherwise build the night from the fair templates.
             var humans = new List<CustomerTemplateSO>();
             var monsters = new List<CustomerTemplateSO>();
+            var scaredKids = new List<CustomerTemplateSO>();
             foreach (CustomerTemplateSO t in db.customerTemplates)
             {
                 if (t == null || !FairnessRules.IsTemplateFair(t, taught, out _)) continue;
+                if (t.runsAwayScared) { scaredKids.Add(t); continue; }   // never a normal customer
                 (t.IsMonster ? monsters : humans).Add(t);
             }
 
             int monsterCount = Mathf.RoundToInt(night.customerCount * night.anomalyRatio);
             if (monsters.Count == 0) monsterCount = 0;
             if (humans.Count == 0) monsterCount = night.customerCount;
-            int humanCount = night.customerCount - monsterCount;
+            if (humans.Count == 0 && monsters.Count == 0) monsterCount = 0;   // nobody to pick from: an empty night
+            int humanCount = humans.Count == 0 ? 0 : night.customerCount - monsterCount;
 
             for (int i = 0; i < monsterCount; i++) plan.Add(monsters[rng.Next(monsters.Count)]);
             for (int i = 0; i < humanCount; i++) plan.Add(humans[rng.Next(humans.Count)]);
 
             Shuffle(plan, rng);
+
+            // From Night 2 a child comes in, looks at the player, and runs away scared. It is not one of the
+            // customers to serve (it is added on top of customerCount) and it never costs the player anything.
+            if (night.nightNo >= ScaredKidFirstNight && scaredKids.Count > 0)
+                plan.Insert(rng.Next(plan.Count + 1), scaredKids[rng.Next(scaredKids.Count)]);
             return plan;
         }
 

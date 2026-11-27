@@ -26,6 +26,14 @@ namespace Tindahan.Data
         public List<CreatureTell> tells = new List<CreatureTell>();
 
         [Header("Art (optional until assets exist)")]
+        [Tooltip("True-form 3D model, shown when the disguise drops.")]
+        public GameObject model;
+        [Tooltip("How tall the true form stands, in meters.")]
+        public float modelHeight = 2f;
+        [Tooltip("Meters above the floor. Use for flying creatures (Manananggal).")]
+        public float modelFloatHeight = 0f;
+        [Tooltip("Loud sting played with the jumpscare as the monster leaves. Optional.")]
+        public AudioClip jumpscareSound;
         public AnimationClip attackAnim;
         public Sprite bestiaryArt;
 

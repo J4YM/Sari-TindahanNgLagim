@@ -15,7 +15,9 @@ MonoBehaviour:
   guid: 7b449a45ebd24d25a458c979cb56a72f
   creatureName: Sigbin
   regionOrigin: Visayas
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: A creature from Visayan folklore described as a hornless goat or a
+    dog-like animal with long ears. It is said to walk backward with its head low
+    and to come out at night, often linked to a family that keeps it as a charm.
   threatLevel: 4
   counterTool: 0
   tells:

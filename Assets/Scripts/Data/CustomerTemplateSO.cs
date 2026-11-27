@@ -19,6 +19,9 @@ namespace Tindahan.Data
         [Tooltip("Humans only: one harmless oddity that no tool confirms.")]
         public TellSO redHerringTell;
 
+        [Tooltip("A child who looks at the player and runs away scared a moment after arriving. No sale, no penalty. Not counted as a customer to serve.")]
+        public bool runsAwayScared;
+
         public List<DialogueLineSO> dialogue = new List<DialogueLineSO>();
 
         /// <summary>Same rule as the ERD: was_anomaly = creature is set.</summary>

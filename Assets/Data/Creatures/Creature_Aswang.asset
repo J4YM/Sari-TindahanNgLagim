@@ -15,7 +15,9 @@ MonoBehaviour:
   guid: 0c387b8a369045628fb0dffacdcbc3f2
   creatureName: Aswang
   regionOrigin: Visayas
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: A shapeshifting creature from Visayan folklore, strongest in stories
+    from Capiz and Antique. By day it passes as an ordinary neighbor; by night it
+    hunts. Tales describe a long tongue and a dread of garlic, salt and holy objects.
   threatLevel: 4
   counterTool: 0
   tells:
@@ -23,5 +25,9 @@ MonoBehaviour:
     isPrimary: 1
   - tell: {fileID: 11400000, guid: 1f3be5d3df5260844831d6e6a73e1b39, type: 2}
     isPrimary: 0
+  model: {fileID: 4814140183114437194, guid: 4a461cd00abc2394f8bc90a5f7edc8c2, type: 3}
+  modelHeight: 2
+  modelFloatHeight: 0
+  jumpscareSound: {fileID: 0}
   attackAnim: {fileID: 0}
   bestiaryArt: {fileID: 0}

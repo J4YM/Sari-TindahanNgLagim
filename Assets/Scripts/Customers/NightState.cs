@@ -5,7 +5,7 @@ using Tindahan.Register;
 namespace Tindahan.Customers
 {
     /// <summary>How a customer visit ended (CUSTOMER_VISIT.decision).</summary>
-    public enum Decision { Served, Refused, TimedOut }
+    public enum Decision { Served, Refused, TimedOut, Fled }
 
     /// <summary>
     /// Lives, reputation and cash for the run, plus the outcome rules from the ERD plan (rule 4, 8).
@@ -23,23 +23,63 @@ namespace Tindahan.Customers
 
         public bool IsGameOver => Lives <= 0;
 
+        public int IdentifiedCount { get; private set; }
+
+        // Creatures that left angry because the player refused them without naming them.
+        private readonly HashSet<CreatureSO> angry = new HashSet<CreatureSO>();
+        public bool IsAngry(CreatureSO creature) => angry.Contains(creature);
+
         // Creatures whose bestiary page is unlocked (first refusal, rule 8).
         private readonly HashSet<CreatureSO> unlocked = new HashSet<CreatureSO>();
         public bool IsUnlocked(CreatureSO creature) => unlocked.Contains(creature);
 
+        /// <summary>Puts a saved run back (Continue). Per-night counters start from zero.</summary>
+        public void Restore(int lives, int reputation, int cashCentavos)
+        {
+            Reset(lives, reputation);
+            CashCentavos = cashCentavos;
+        }
+
+        /// <summary>Marks creatures the player already has in the bestiary (loaded from the save).</summary>
+        public void RestoreUnlocked(IEnumerable<CreatureSO> creatures)
+        {
+            foreach (CreatureSO c in creatures) if (c != null) unlocked.Add(c);
+        }
+
         public void Reset(int lives, int reputation)
         {
             Lives = lives; Reputation = reputation; CashCentavos = 0;
-            AnomaliesCaught = AnomaliesServed = HumansRefused = 0;
+            AnomaliesCaught = AnomaliesServed = HumansRefused = IdentifiedCount = 0;
+            angry.Clear();
             unlocked.Clear();
         }
 
         /// <summary>Rule 4: serving an anomaly costs a life.</summary>
         public void ServedMonster()
         {
-            Lives--;
+            MonsterAttack();
             AnomaliesServed++;
         }
+
+        /// <summary>A creature attacks without being sold to (it stayed and patience ran out). Costs a life.</summary>
+        public void MonsterAttack() => Lives--;
+
+        /// <summary>Sets the lives directly (Endless Night gives a life back after each night).</summary>
+        public void SetLives(int lives) => Lives = lives;
+
+        /// <summary>Refused a monster but no bestiary unlock (naming is available and the player did not name it).</summary>
+        public void RefusedMonsterNoUnlock() => AnomaliesCaught++;
+
+        /// <summary>Correct identification: bonus cash and reputation.</summary>
+        public void AwardIdentification(int bonusCentavos, int reputation)
+        {
+            CashCentavos += bonusCentavos;
+            Reputation += reputation;
+            IdentifiedCount++;
+        }
+
+        /// <summary>The creature left angry and may come back on a later night.</summary>
+        public void MarkAngry(CreatureSO creature) { if (creature != null) angry.Add(creature); }
 
         /// <summary>Refusing a monster is correct. Returns true if this unlocked a new bestiary entry.</summary>
         public bool RefusedMonster(CreatureSO creature)

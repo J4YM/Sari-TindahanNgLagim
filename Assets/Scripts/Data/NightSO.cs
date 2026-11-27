@@ -23,6 +23,13 @@ namespace Tindahan.Data
         public TellSO taughtTell;
         [TextArea] public string textFil;
         [TextArea] public string textEn;
+
+        /// <summary>The note in a language ("fil" or "en"). Falls back to the other one if it is empty.</summary>
+        public string GetText(string languageCode)
+        {
+            string text = languageCode == "en" ? textEn : textFil;
+            return string.IsNullOrEmpty(text) ? (languageCode == "en" ? textFil : textEn) : text;
+        }
     }
 
     /// <summary>NIGHT: one level and its difficulty settings.</summary>

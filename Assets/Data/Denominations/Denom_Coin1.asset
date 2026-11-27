@@ -16,5 +16,5 @@ MonoBehaviour:
   valueCentavos: 100
   kind: 0
   label: "\u20B11 coin"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 09718f0379610394a93ed60dd68bba0c, type: 3}
   isLegal: 1

@@ -1,7 +1,7 @@
 {
   "name": "Tindahan.Runtime",
   "rootNamespace": "Tindahan",
-  "references": ["UnityEngine.UI", "Unity.TextMeshPro"],
+  "references": ["UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.Localization", "Unity.ResourceManager"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

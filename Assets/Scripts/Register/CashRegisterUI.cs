@@ -1,5 +1,6 @@
 using TMPro;
 using Tindahan.Data;
+using Tindahan.Loc;
 using UnityEngine;
 
 namespace Tindahan.Register
@@ -49,7 +50,7 @@ namespace Tindahan.Register
 
             // The customer drops their money on the counter right away.
             if (tenderedText != null)
-                tenderedText.text = "Bayad / Paid: " + Money.Format(register.Current.Tendered.TotalCentavos);
+                tenderedText.text = UiText.Get(K.RegPaid, Money.Format(register.Current.Tendered.TotalCentavos));
 
             // Replace last customer's items with this order's items.
             foreach (Transform child in itemContainer) Destroy(child.gameObject);
@@ -59,8 +60,8 @@ namespace Tindahan.Register
 
         private void OnSaleCompleted(SaleResult result)
         {
-            BilingualText message = result.GetFeedback();
-            feedbackText.text = message.ToString();
+            string message = result.GetFeedback();
+            feedbackText.text = message;
             feedbackText.color = result.TotalCorrect && result.ChangeCorrect ? correctColor : wrongColor;
             feedbackPanel.SetActive(true);
         }

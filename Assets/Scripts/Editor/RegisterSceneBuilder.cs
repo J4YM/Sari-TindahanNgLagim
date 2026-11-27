@@ -1,5 +1,6 @@
 using TMPro;
 using Tindahan.Data;
+using Tindahan.Loc;
 using Tindahan.Debugging;
 using Tindahan.Register;
 using UnityEditor;
@@ -24,7 +25,7 @@ namespace Tindahan.EditorTools
     public static class RegisterSceneBuilder
     {
         private const string RegisterScenePath = "Assets/Scenes/RegisterTest.unity";
-        private const string NightScenePath = "Assets/Scenes/NightTest.unity";
+        private const string NightScenePath = "Assets/Scenes/Game.unity";
         private const string PrefabFolder = "Assets/Prefabs";
         private const string ItemPrefabPath = PrefabFolder + "/OrderItem.prefab";
 
@@ -34,7 +35,7 @@ namespace Tindahan.EditorTools
         [MenuItem("Tindahan/Build Register Test Scene")]
         public static void Build() => BuildScene(false);
 
-        [MenuItem("Tindahan/Build Night Test Scene")]
+        [MenuItem("Tindahan/Build Game Scene")]
         public static void BuildNight() => BuildScene(true);
 
         private static void BuildScene(bool night)
@@ -101,12 +102,15 @@ namespace Tindahan.EditorTools
             // Night scene: the 3D stage and the HUD go first (drawn underneath). The register panels are
             // grouped in one panel that only appears while a human is being served.
             RectTransform regParent = root;
+            NightSceneBuilder.Refs nightRefs = null;
             if (night)
             {
-                NightSceneBuilder.Build(cam.GetComponent<Camera>(), root, database, register);
+                nightRefs = NightSceneBuilder.Build(cam.GetComponent<Camera>(), root, database, register);
                 regParent = NewPanel("RegisterPanel", root, 0, 0, 1, 1);
                 regParent.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.05f, 0.96f);
                 SetRef(ui, "registerPanel", regParent.gameObject);
+                // He cannot walk away from the counter in the middle of a sale.
+                SetRef(nightRefs.PlayerMode, "registerPanel", regParent.gameObject);
             }
 
             // --- customer's bayad, always visible at the top ---
@@ -155,7 +159,7 @@ namespace Tindahan.EditorTools
                 // After the sale, close the result and the register and go back to watching the customers.
                 UnityEventTools.AddBoolPersistentListener(next.onClick, feedback.gameObject.SetActive, false);
                 UnityEventTools.AddBoolPersistentListener(next.onClick, regParent.gameObject.SetActive, false);
-                next.GetComponentInChildren<TMP_Text>().text = "OK";
+                LocBind.Bind(next, K.RegNext);
             }
             else
             {
@@ -174,11 +178,24 @@ namespace Tindahan.EditorTools
             SetRef(ui, "tenderedText", tendered);
             SetRef(ui, "feedbackText", feedbackText);
 
+            // The result, ending, game over and pause screens go last so they cover everything else.
+            if (night) NightSceneBuilder.BuildFlow(root, nightRefs);
+
             EditorSceneManager.MarkSceneDirty(scene);
             string scenePath = night ? NightScenePath : RegisterScenePath;
             if (night) regParent.gameObject.SetActive(false); // shown when a sale starts
             EditorSceneManager.SaveScene(scene, scenePath);
-            Debug.Log("Test scene saved to " + scenePath + ". Press Play.");
+            Debug.Log("Scene saved to " + scenePath + ". Press Play.");
+            if (night) RegisterBuildScenes();
+        }
+
+        // Scenes must be in Build Settings for SceneManager.LoadScene to find them. MainMenu goes first.
+        internal static void RegisterBuildScenes()
+        {
+            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+            foreach (string path in new[] { "Assets/Scenes/MainMenu.unity", NightScenePath })
+                if (System.IO.File.Exists(path)) scenes.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
         }
 
         // ------------------------------------------------------------ prefab

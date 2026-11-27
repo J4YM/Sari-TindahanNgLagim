@@ -1,5 +1,6 @@
 using TMPro;
 using Tindahan.Data;
+using Tindahan.Loc;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -33,16 +34,16 @@ namespace Tindahan.Register
         {
             if (line == null || label == null) return;
 
-            string text = $"{line.Qty} x {line.Product.productName}";
+            string text = UiText.Get(K.RegItem, line.Qty, line.Product.productName);
             if (priceShown)
             {
-                text += $"\n{Money.Format(line.UnitPrice)} each";
+                text += "\n" + UiText.Get(K.RegEach, Money.Format(line.UnitPrice));
                 if (line.TakeOutBottle && line.Product.depositCentavos > 0)
-                    text += $"\n+ {Money.Format(line.Product.depositCentavos)} deposit";
+                    text += "\n" + UiText.Get(K.RegDeposit, Money.Format(line.Product.depositCentavos));
             }
             else
             {
-                text += "\n(tap for price)";
+                text += "\n" + UiText.Get(K.RegTapForPrice);
             }
             label.text = text;
         }

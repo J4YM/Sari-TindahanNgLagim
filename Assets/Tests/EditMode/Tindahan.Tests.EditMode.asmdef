@@ -1,7 +1,7 @@
 {
   "name": "Tindahan.Tests.EditMode",
   "rootNamespace": "Tindahan.Tests",
-  "references": ["Tindahan.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "references": ["Tindahan.Runtime", "Tindahan.Editor", "Unity.Localization", "Unity.Localization.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

@@ -16,5 +16,5 @@ MonoBehaviour:
   archetypeName: Call-center worker
   ageGroup: 2
   isSuki: 0
-  model: {fileID: 0}
+  model: {fileID: 4814140183114437194, guid: 0a2d102c48472db4fb412fa421d976cb, type: 3}
   voice: {fileID: 0}

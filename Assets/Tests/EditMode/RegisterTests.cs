@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Tindahan.Data;
+using Tindahan.Loc;
 using Tindahan.Register;
 using UnityEngine;
 
@@ -125,8 +126,8 @@ namespace Tindahan.Tests
             Assert.IsFalse(result.ChangeCorrect);
             Assert.IsFalse(result.IsCorrect);
             Assert.AreEqual(750, result.ChangeDifference); // gave P7.50 too much
-            StringAssert.Contains("sukli", result.GetFeedback().Fil);
-            StringAssert.Contains("change", result.GetFeedback().En);
+            using (UiText.UseLanguage("fil")) StringAssert.Contains("sukli", result.GetFeedback());
+            using (UiText.UseLanguage("en")) StringAssert.Contains("change", result.GetFeedback());
         }
 
         [Test]
@@ -141,7 +142,7 @@ namespace Tindahan.Tests
 
             Assert.IsFalse(result.TotalCorrect);
             Assert.IsTrue(result.ChangeCorrect);   // the customer still pays for the real price
-            StringAssert.Contains("total", result.GetFeedback().En);
+            using (UiText.UseLanguage("en")) StringAssert.Contains("total", result.GetFeedback());
         }
 
         [Test]
@@ -154,7 +155,8 @@ namespace Tindahan.Tests
             session.SubmitTotal(900);
             SaleResult result = session.GiveChange(Tray(Denom(100)), 1f);
 
-            string en = result.GetFeedback().En;
+            string en;
+            using (UiText.UseLanguage("en")) en = result.GetFeedback();
             StringAssert.Contains("Wrong total", en);
             StringAssert.Contains("Wrong change", en);
         }

@@ -15,7 +15,9 @@ MonoBehaviour:
   guid: 0b5a2d4618444d8693f6a9b598ec9ebd
   creatureName: Kapre
   regionOrigin: Nationwide
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: A tall, dark, hairy giant who sits in old trees such as balete, acacia
+    and mango, smoking an enormous cigar. Travelers say the smell of tobacco smoke
+    warns of one nearby.
   threatLevel: 3
   counterTool: 0
   tells:

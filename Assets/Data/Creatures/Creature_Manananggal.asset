@@ -15,7 +15,9 @@ MonoBehaviour:
   guid: d2bc5a98444847779370914680120558
   creatureName: Manananggal
   regionOrigin: Visayas
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: A Visayan creature, usually a woman, whose upper body detaches at
+    night and flies on bat-like wings to prey on the unwary. Stories say salt or
+    garlic rubbed on the abandoned lower half keeps it from rejoining before dawn.
   threatLevel: 4
   counterTool: 1
   tells:
@@ -23,5 +25,9 @@ MonoBehaviour:
     isPrimary: 1
   - tell: {fileID: 11400000, guid: 9abe9bdcbb4cf6f48a4e66a2a527ac0e, type: 2}
     isPrimary: 0
+  model: {fileID: 4814140183114437194, guid: 2fc76a15fc64c23429ca1c199217e2a2, type: 3}
+  modelHeight: 1
+  modelFloatHeight: 0.9
+  jumpscareSound: {fileID: 0}
   attackAnim: {fileID: 0}
   bestiaryArt: {fileID: 0}

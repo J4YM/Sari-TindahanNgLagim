@@ -1,6 +1,7 @@
 using System.Text;
 using TMPro;
 using Tindahan.Data;
+using Tindahan.Loc;
 using UnityEngine;
 
 namespace Tindahan.Register
@@ -39,8 +40,8 @@ namespace Tindahan.Register
             if (promptText == null) return;
             switch (phase)
             {
-                case RegisterPhase.EnteringTotal: promptText.text = "Total / Kabuuan"; break;
-                case RegisterPhase.MakingChange: promptText.text = "Sukli / Change"; break;
+                case RegisterPhase.EnteringTotal: promptText.text = UiText.Get(K.RegPromptTotal); break;
+                case RegisterPhase.MakingChange: promptText.text = UiText.Get(K.RegPromptChange); break;
                 default: promptText.text = ""; break;
             }
         }

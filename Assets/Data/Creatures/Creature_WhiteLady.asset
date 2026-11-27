@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: Creature_WhiteLady
   m_EditorClassIdentifier: 
   guid: e9bdc54207be4ba4a333c82102847f29
-  creatureName: WhiteLady
+  creatureName: White Lady
   regionOrigin: Nationwide
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: The ghost of a woman in white, a staple of urban legends across the
+    country, often tied to a lonely road and a tragic death. She appears to drivers
+    and late-night walkers, and is said to leave no trace behind.
   threatLevel: 3
   counterTool: 0
   tells:

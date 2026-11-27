@@ -15,7 +15,9 @@ MonoBehaviour:
   guid: dab73223536b4c0da5dde32322be00ae
   creatureName: Tiyanak
   regionOrigin: Luzon
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: A creature that mimics a crying baby in the forest or on lonely roads,
+    said to come from the spirit of an infant who died unbaptized. Anyone who picks
+    up the "baby" meets its true form.
   threatLevel: 3
   counterTool: 0
   tells:

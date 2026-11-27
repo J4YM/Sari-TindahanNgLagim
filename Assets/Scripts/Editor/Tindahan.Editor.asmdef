@@ -1,7 +1,7 @@
 {
   "name": "Tindahan.Editor",
   "rootNamespace": "Tindahan.EditorTools",
-  "references": ["Tindahan.Runtime", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
+  "references": ["Tindahan.Runtime", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.Localization", "Unity.Localization.Editor", "Unity.ResourceManager"],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

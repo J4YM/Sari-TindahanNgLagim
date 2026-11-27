@@ -16,5 +16,5 @@ MonoBehaviour:
   archetypeName: Aling Nena
   ageGroup: 2
   isSuki: 1
-  model: {fileID: 0}
+  model: {fileID: 4814140183114437194, guid: f354180b483cee5448bd31e6882dba8b, type: 3}
   voice: {fileID: 0}

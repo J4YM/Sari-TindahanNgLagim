@@ -15,7 +15,9 @@ MonoBehaviour:
   guid: 0fcfadbb80cb4349baf90a12aeb32021
   creatureName: Mangkukulam
   regionOrigin: Nationwide
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: A practitioner of black magic in Tagalog tradition who curses people
+    from a distance, using things like a person's hair or nail clippings, pins and
+    a doll. Stories tell of old women whose grudges bring sudden illness.
   threatLevel: 3
   counterTool: 2
   tells:

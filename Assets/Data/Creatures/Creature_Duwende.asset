@@ -15,7 +15,10 @@ MonoBehaviour:
   guid: 80ff67ab23cc4f6aa96735b8750ebbe1
   creatureName: Duwende
   regionOrigin: Nationwide
-  loreSummary: 'TODO: write lore (check against folklore sources).'
+  loreSummary: A small spirit, often pictured as a dwarf, that lives in anthills,
+    old trees and the corners of houses. It can bring luck or mischief depending
+    on how it is treated. People say "tabi-tabi po" to ask permission when passing
+    its home.
   threatLevel: 2
   counterTool: 0
   tells:

@@ -16,5 +16,5 @@ MonoBehaviour:
   valueCentavos: 5000
   kind: 1
   label: "\u20B150 bill"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 31f1a4b46bdec604ea63554fa0bad24d, type: 3}
   isLegal: 1

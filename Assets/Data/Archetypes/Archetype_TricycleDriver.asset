@@ -16,5 +16,5 @@ MonoBehaviour:
   archetypeName: Tricycle driver
   ageGroup: 2
   isSuki: 0
-  model: {fileID: 0}
+  model: {fileID: 4814140183114437194, guid: ea4e3fd269047af48a3edfd60abaf42b, type: 3}
   voice: {fileID: 0}

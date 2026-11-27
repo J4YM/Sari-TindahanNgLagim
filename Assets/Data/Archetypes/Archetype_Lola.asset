@@ -16,5 +16,5 @@ MonoBehaviour:
   archetypeName: Lola
   ageGroup: 3
   isSuki: 0
-  model: {fileID: 0}
+  model: {fileID: 4814140183114437194, guid: aa26f10cbffc7864591f95be70ce38a0, type: 3}
   voice: {fileID: 0}

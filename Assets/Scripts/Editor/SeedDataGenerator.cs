@@ -218,12 +218,72 @@ namespace Tindahan.EditorTools
             {
                 c.creatureName = key; c.regionOrigin = region;
                 c.threatLevel = threat; c.counterTool = counter;
-                c.loreSummary = "TODO: write lore (check against folklore sources).";
+                ApplyCreatureText(c, key);
                 for (int i = 0; i < tellKeys.Length; i++)
                     c.tells.Add(new CreatureTell { tell = tells[tellKeys[i]], isPrimary = i == 0 });
                 Save(c);
             }
             creatures[key] = c;
+        }
+
+        // ---------------------------------------------------------------- creature lore
+
+        // Short folklore summaries for the bestiary. First draft written from general knowledge:
+        // check each one against sources (e.g. Maximo Ramos, "Creatures of Philippine Lower Mythology")
+        // and note that folklore differs from province to province. The game's detection tells are
+        // inventions for gameplay and are listed separately in the bestiary.
+        private static readonly Dictionary<string, (string name, string lore)> CreatureText =
+            new Dictionary<string, (string, string)>
+        {
+            ["Aswang"] = ("Aswang",
+                "A shapeshifting creature from Visayan folklore, strongest in stories from Capiz and Antique. By day it passes as an ordinary neighbor; by night it hunts. Tales describe a long tongue and a dread of garlic, salt and holy objects."),
+            ["Manananggal"] = ("Manananggal",
+                "A Visayan creature, usually a woman, whose upper body detaches at night and flies on bat-like wings to prey on the unwary. Stories say salt or garlic rubbed on the abandoned lower half keeps it from rejoining before dawn."),
+            ["Tikbalang"] = ("Tikbalang",
+                "A tall, long-limbed creature with the head of a horse, from Tagalog folklore. It misleads travelers on forest and mountain paths so they walk in circles. A well-known remedy is to wear your shirt inside out."),
+            ["Kapre"] = ("Kapre",
+                "A tall, dark, hairy giant who sits in old trees such as balete, acacia and mango, smoking an enormous cigar. Travelers say the smell of tobacco smoke warns of one nearby."),
+            ["Tiyanak"] = ("Tiyanak",
+                "A creature that mimics a crying baby in the forest or on lonely roads, said to come from the spirit of an infant who died unbaptized. Anyone who picks up the \"baby\" meets its true form."),
+            ["Duwende"] = ("Duwende",
+                "A small spirit, often pictured as a dwarf, that lives in anthills, old trees and the corners of houses. It can bring luck or mischief depending on how it is treated. People say \"tabi-tabi po\" to ask permission when passing its home."),
+            ["WhiteLady"] = ("White Lady",
+                "The ghost of a woman in white, a staple of urban legends across the country, often tied to a lonely road and a tragic death. She appears to drivers and late-night walkers, and is said to leave no trace behind."),
+            ["Sigbin"] = ("Sigbin",
+                "A creature from Visayan folklore described as a hornless goat or a dog-like animal with long ears. It is said to walk backward with its head low and to come out at night, often linked to a family that keeps it as a charm."),
+            ["Mangkukulam"] = ("Mangkukulam",
+                "A practitioner of black magic in Tagalog tradition who curses people from a distance, using things like a person's hair or nail clippings, pins and a doll. Stories tell of old women whose grudges bring sudden illness."),
+        };
+
+        private static void ApplyCreatureText(CreatureSO creature, string key)
+        {
+            if (!CreatureText.TryGetValue(key, out var text)) return;
+            creature.creatureName = text.name;
+            creature.loreSummary = text.lore;
+        }
+
+        /// <summary>
+        /// Menu: Tindahan > Fill Creature Lore.
+        /// Writes the draft lore and display names into existing creature assets, but only where the lore
+        /// is still the "TODO" placeholder, so lore you have edited yourself is kept.
+        /// </summary>
+        [MenuItem("Tindahan/Fill Creature Lore")]
+        public static void FillCreatureLore()
+        {
+            int filled = 0;
+            foreach (string id in AssetDatabase.FindAssets("t:CreatureSO", new[] { Root + "/Creatures" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(id);
+                var creature = AssetDatabase.LoadAssetAtPath<CreatureSO>(path);
+                string key = Path.GetFileNameWithoutExtension(path).Replace("Creature_", "");
+                if (creature == null || !creature.loreSummary.StartsWith("TODO")) continue;
+
+                ApplyCreatureText(creature, key);
+                EditorUtility.SetDirty(creature);
+                filled++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("Creature lore filled for " + filled + " creature(s).");
         }
 
         // ---------------------------------------------------------------- archetypes + templates
@@ -256,6 +316,7 @@ namespace Tindahan.EditorTools
             AddTemplate("Human_KidErrand", "KidErrand", null, "Kid on an errand", 35, "KidOutLate");
             AddTemplate("Human_Lola", "Lola", null, "Lola", 45, null);
             AddTemplate("Human_CallCenter", "CallCenter", null, "Call-center worker", 30, null);
+            AddTemplate("Human_ScaredKid", "KidErrand", null, "Kid on an errand", 10, null, scared: true);
 
             // Monsters: a creature in the costume of a human archetype.
             AddTemplate("Aswang", "AlingNena", "Aswang", "Polite neighbor", 35, null);
@@ -269,7 +330,7 @@ namespace Tindahan.EditorTools
             AddTemplate("Mangkukulam", "Lola", "Mangkukulam", "Old woman", 35, null);
         }
 
-        private static void AddTemplate(string key, string archetype, string creature, string display, int patience, string redHerring)
+        private static void AddTemplate(string key, string archetype, string creature, string display, int patience, string redHerring, bool scared = false)
         {
             CustomerTemplateSO t = GetOrCreate<CustomerTemplateSO>(Root + "/CustomerTemplates", "Customer_" + key, out bool created);
             if (!created) return;
@@ -277,6 +338,7 @@ namespace Tindahan.EditorTools
             t.creature = creature == null ? null : creatures[creature];
             t.displayName = display; t.patienceSec = patience;
             t.redHerringTell = redHerring == null ? null : tells[redHerring];
+            t.runsAwayScared = scared;
             Save(t);
         }
 

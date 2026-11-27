@@ -16,5 +16,5 @@ MonoBehaviour:
   archetypeName: Student
   ageGroup: 1
   isSuki: 0
-  model: {fileID: 0}
+  model: {fileID: 4814140183114437194, guid: bd32e5fc5230d8946b9f6ff079a8b97b, type: 3}
   voice: {fileID: 0}

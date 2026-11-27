@@ -16,5 +16,5 @@ MonoBehaviour:
   archetypeName: Tambay
   ageGroup: 2
   isSuki: 0
-  model: {fileID: 0}
+  model: {fileID: 4814140183114437194, guid: 77f096947f947a44f82eded11c543067, type: 3}
   voice: {fileID: 0}

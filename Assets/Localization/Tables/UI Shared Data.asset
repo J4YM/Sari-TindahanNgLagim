@@ -1,0 +1,1278 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: b0cd90fc344143e4ca93d8864f32c897
+  m_Entries:
+  - m_Id: 6219649024
+    m_Key: menu.title
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211801
+  - m_Id: 6563581952
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211803
+  - m_Id: 6563581953
+    m_Key: menu.continue_night
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211804
+  - m_Id: 6571970560
+    m_Key: menu.new_game
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211805
+  - m_Id: 6571970561
+    m_Key: menu.bestiary
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211806
+  - m_Id: 6571970562
+    m_Key: menu.language
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211807
+  - m_Id: 6571970563
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211808
+  - m_Id: 6571970564
+    m_Key: menu.confirm_new
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211809
+  - m_Id: 6571970565
+    m_Key: menu.yes
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211810
+  - m_Id: 6571970566
+    m_Key: menu.no
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211811
+  - m_Id: 6571970567
+    m_Key: menu.run_info
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211812
+  - m_Id: 6571970568
+    m_Key: lang.fil
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211813
+  - m_Id: 6571970569
+    m_Key: lang.en
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211814
+  - m_Id: 6571970570
+    m_Key: hud.status
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211815
+  - m_Id: 6571970571
+    m_Key: hud.supplies
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211816
+  - m_Id: 6571970572
+    m_Key: hud.customer
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211817
+  - m_Id: 6571970573
+    m_Key: hud.night_over
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211818
+  - m_Id: 6571970574
+    m_Key: hud.game_over
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211819
+  - m_Id: 6571970575
+    m_Key: action.serve
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211820
+  - m_Id: 6571970576
+    m_Key: action.refuse
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211821
+  - m_Id: 6571970577
+    m_Key: tool.shirt
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211822
+  - m_Id: 6571970578
+    m_Key: tool.hint
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211823
+  - m_Id: 6571970579
+    m_Key: tool.mirror
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211824
+  - m_Id: 6571970580
+    m_Key: tool.flashlight
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211825
+  - m_Id: 6571970581
+    m_Key: tool.shadow
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211826
+  - m_Id: 6571970582
+    m_Key: tool.garlic
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211827
+  - m_Id: 6571970583
+    m_Key: tool.salt
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211828
+  - m_Id: 6571970584
+    m_Key: tool.money
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211829
+  - m_Id: 6571970585
+    m_Key: tool.none
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211830
+  - m_Id: 6571970586
+    m_Key: counter.salt
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211831
+  - m_Id: 6571970587
+    m_Key: counter.garlic
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211832
+  - m_Id: 6571970588
+    m_Key: counter.shirt
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211833
+  - m_Id: 6571970589
+    m_Key: counter.none
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211834
+  - m_Id: 6571970590
+    m_Key: log.arrived
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211835
+  - m_Id: 6571970591
+    m_Key: log.tool_no_supply
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211836
+  - m_Id: 6571970592
+    m_Key: log.tool_nothing
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211837
+  - m_Id: 6571970593
+    m_Key: log.tool_found
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211838
+  - m_Id: 6571970594
+    m_Key: log.served_human
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211839
+  - m_Id: 6571970595
+    m_Key: log.served_monster
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211840
+  - m_Id: 6571970596
+    m_Key: log.refused_human
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211841
+  - m_Id: 6571970597
+    m_Key: log.refused_monster
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211842
+  - m_Id: 6571970598
+    m_Key: log.timed_out_human
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211843
+  - m_Id: 6571970599
+    m_Key: log.timed_out_monster
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211844
+  - m_Id: 6571970600
+    m_Key: log.attack
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211845
+  - m_Id: 6571970601
+    m_Key: log.bestiary
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211846
+  - m_Id: 6571970602
+    m_Key: log.identified
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211847
+  - m_Id: 6571970603
+    m_Key: log.angry
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211848
+  - m_Id: 6571970604
+    m_Key: log.stays
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211849
+  - m_Id: 6571970605
+    m_Key: log.counter_worked
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211850
+  - m_Id: 6571970606
+    m_Key: log.hint
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211851
+  - m_Id: 6571970607
+    m_Key: log.no_hints
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211852
+  - m_Id: 6571970608
+    m_Key: hint.mirror
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211853
+  - m_Id: 6571970609
+    m_Key: hint.flashlight
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211854
+  - m_Id: 6571970610
+    m_Key: hint.shadow
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211855
+  - m_Id: 6571970611
+    m_Key: hint.garlic
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211856
+  - m_Id: 6571970612
+    m_Key: hint.salt
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211857
+  - m_Id: 6571970613
+    m_Key: hint.money
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211858
+  - m_Id: 6571970614
+    m_Key: hint.none
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211859
+  - m_Id: 6571970615
+    m_Key: register.paid
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211860
+  - m_Id: 6571970616
+    m_Key: register.prompt_total
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211861
+  - m_Id: 6571970617
+    m_Key: register.prompt_change
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211862
+  - m_Id: 6571970618
+    m_Key: register.tap_for_price
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211863
+  - m_Id: 6571970619
+    m_Key: register.item
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211864
+  - m_Id: 6571970620
+    m_Key: register.each
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211865
+  - m_Id: 6571970621
+    m_Key: register.deposit
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211866
+  - m_Id: 6571970622
+    m_Key: feedback.correct
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211867
+  - m_Id: 6571970623
+    m_Key: feedback.wrong_total
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211868
+  - m_Id: 6571970624
+    m_Key: feedback.wrong_change
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211869
+  - m_Id: 6571970625
+    m_Key: register.next
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211870
+  - m_Id: 6571970626
+    m_Key: flow.night_complete
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211871
+  - m_Id: 6571970627
+    m_Key: flow.earned
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211872
+  - m_Id: 6571970628
+    m_Key: flow.accuracy
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211873
+  - m_Id: 6571970629
+    m_Key: flow.caught
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211874
+  - m_Id: 6571970630
+    m_Key: flow.served_monsters
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211875
+  - m_Id: 6571970631
+    m_Key: flow.refused_humans
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211876
+  - m_Id: 6571970632
+    m_Key: flow.status
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211877
+  - m_Id: 6571970633
+    m_Key: flow.next_night
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211878
+  - m_Id: 6571970634
+    m_Key: flow.finish
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211879
+  - m_Id: 6571970635
+    m_Key: flow.game_over
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211880
+  - m_Id: 6571970636
+    m_Key: flow.the_end
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211881
+  - m_Id: 6571970637
+    m_Key: flow.retry
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211882
+  - m_Id: 6571970638
+    m_Key: flow.menu
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211883
+  - m_Id: 6571970639
+    m_Key: flow.pause
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211884
+  - m_Id: 6571970640
+    m_Key: flow.resume
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211885
+  - m_Id: 6571970641
+    m_Key: flow.bestiary
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211886
+  - m_Id: 6571970642
+    m_Key: identify.title
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211887
+  - m_Id: 6571970643
+    m_Key: identify.skip
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211888
+  - m_Id: 6571970644
+    m_Key: identify.back
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211889
+  - m_Id: 6571970645
+    m_Key: bestiary.title
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211890
+  - m_Id: 6571970646
+    m_Key: bestiary.progress
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211891
+  - m_Id: 6571970647
+    m_Key: bestiary.back
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211892
+  - m_Id: 6571970648
+    m_Key: bestiary.locked
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211893
+  - m_Id: 6571970649
+    m_Key: bestiary.header
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211894
+  - m_Id: 6571970650
+    m_Key: bestiary.stats
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211895
+  - m_Id: 6571970651
+    m_Key: bestiary.tells_heading
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211896
+  - m_Id: 6571970652
+    m_Key: bestiary.tell_line
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211897
+  - m_Id: 6571970653
+    m_Key: bestiary.counter
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211898
+  - m_Id: 9186687078400
+    m_Key: menu.options
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211906
+  - m_Id: 9186687078401
+    m_Key: menu.back
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211907
+  - m_Id: 12638913843200
+    m_Key: note.title
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211912
+  - m_Id: 12638918037504
+    m_Key: note.from
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211913
+  - m_Id: 12638922231808
+    m_Key: note.start
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211914
+  - m_Id: 12638922231809
+    m_Key: story.tap
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211915
+  - m_Id: 12638922231810
+    m_Key: story.speaker_mother
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211916
+  - m_Id: 12638922231811
+    m_Key: story.speaker_berto
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211917
+  - m_Id: 12638922231812
+    m_Key: story.final_01
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211918
+  - m_Id: 12638922231813
+    m_Key: story.final_02
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211919
+  - m_Id: 12638922231814
+    m_Key: story.final_03
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211920
+  - m_Id: 12638922231815
+    m_Key: story.final_04
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211921
+  - m_Id: 12638922231816
+    m_Key: story.final_05
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211922
+  - m_Id: 12638922231817
+    m_Key: story.final_06
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211923
+  - m_Id: 12638922231818
+    m_Key: story.final_07
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211924
+  - m_Id: 12638922231819
+    m_Key: story.final_08
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211925
+  - m_Id: 12638922231820
+    m_Key: story.final_09
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211926
+  - m_Id: 12638922231821
+    m_Key: story.final_10
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211927
+  - m_Id: 12638922231822
+    m_Key: story.final_11
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211928
+  - m_Id: 12638922231823
+    m_Key: menu.endless
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211929
+  - m_Id: 1801602041663488
+    m_Key: log.kid_fled
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141314
+  - m_Id: 1803351829794816
+    m_Key: story.speaker_lola
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141319
+  - m_Id: 1803351833989120
+    m_Key: story.opening_01
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141320
+  - m_Id: 1803351833989121
+    m_Key: story.opening_02
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141321
+  - m_Id: 1803351833989122
+    m_Key: story.opening_03
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141322
+  - m_Id: 1803351833989123
+    m_Key: story.opening_04
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141323
+  - m_Id: 1803351833989124
+    m_Key: story.opening_05
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141324
+  - m_Id: 1803351833989125
+    m_Key: endless.progress
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141325
+  - m_Id: 1803351833989126
+    m_Key: endless.ending
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141326
+  - m_Id: 1803351833989127
+    m_Key: story.endless_win_01
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141327
+  - m_Id: 1803351833989128
+    m_Key: story.endless_win_02
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141328
+  - m_Id: 1803351833989129
+    m_Key: story.endless_win_03
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141329
+  - m_Id: 1803351833989130
+    m_Key: story.endless_win_04
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141330
+  - m_Id: 1803351833989131
+    m_Key: story.endless_win_05
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141331
+  - m_Id: 1803351833989132
+    m_Key: story.endless_win_06
+    m_Metadata:
+      m_Items:
+      - rid: 6235838563737141332
+  - m_Id: 9432497082880000
+    m_Key: player.serve
+    m_Metadata:
+      m_Items:
+      - rid: 6235839040667254851
+  - m_Id: 9432497120628736
+    m_Key: player.walk
+    m_Metadata:
+      m_Items:
+      - rid: 6235839040667254852
+  - m_Id: 9432497120628737
+    m_Key: player.customer_waiting
+    m_Metadata:
+      m_Items:
+      - rid: 6235839040667254853
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 6235838448500211800
+  references:
+    version: 2
+    RefIds:
+    - rid: 6235838448500211800
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1793540851230
+    - rid: 6235838448500211801
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: The game title on the main menu. SARI is the final title.
+          Same in both languages on purpose.
+    - rid: 6235838448500211803
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Main menu button, no run to continue (greyed out).
+    - rid: 6235838448500211804
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Main menu button. {0} = night number of the saved run.
+    - rid: 6235838448500211805
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Main menu button.
+    - rid: 6235838448500211806
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button in the options: the bestiary. In the story it is Lola
+          Sari''s journal of the creatures she faced.'
+    - rid: 6235838448500211807
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Options button that switches language. {0} = name of the current
+          language.
+    - rid: 6235838448500211808
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Main menu button.
+    - rid: 6235838448500211809
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Question shown when starting a new game would erase a run
+          in progress.
+    - rid: 6235838448500211810
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Answer button.
+    - rid: 6235838448500211811
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Answer button.
+    - rid: 6235838448500211812
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line at the bottom of the menu describing the run to continue.
+    - rid: 6235838448500211813
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Name of the language, shown in its own name. Same in both
+          on purpose.
+    - rid: 6235838448500211814
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Name of the language, shown in its own name. Same in both
+          on purpose.
+    - rid: 6235838448500211815
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Top bar during a night. {3}/{4} = customers arrived out of
+          the night's total.
+    - rid: 6235838448500211816
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Top right during a night: flashlight battery, garlic and
+          salt left.'
+    - rid: 6235838448500211817
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Under the top bar. {0} = customer name, {1} = seconds before
+          they walk away.
+    - rid: 6235838448500211818
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Banner when the last customer has left.
+    - rid: 6235838448500211819
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Banner when the last life is lost.
+    - rid: 6235838448500211820
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button: sell to the customer at the grille.'
+    - rid: 6235838448500211821
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button: turn the customer away. ''Wala po'' is what a store
+          owner says when they do not have something.'
+    - rid: 6235838448500211822
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Tool button: turn your shirt inside out (counter against
+          Tikbalang). Short, it must fit a small button.'
+    - rid: 6235838448500211823
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button: a gut-feeling hint. Short, it must fit a small button.'
+    - rid: 6235838448500211824
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tool name.
+    - rid: 6235838448500211825
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tool name. Same in both on purpose; Filipinos say flashlight.
+    - rid: 6235838448500211826
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Tool name: flick the bulb to check a customer''s shadow.'
+    - rid: 6235838448500211827
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tool name.
+    - rid: 6235838448500211828
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tool name.
+    - rid: 6235838448500211829
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Tool name: check the customer''s money.'
+    - rid: 6235838448500211830
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Shown in a bestiary clue line when no tool can confirm that
+          clue. Appears inside [ ].
+    - rid: 6235838448500211831
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Counter against a creature.
+    - rid: 6235838448500211832
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Counter against a creature.
+    - rid: 6235838448500211833
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Counter against a creature.
+    - rid: 6235838448500211834
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: A creature with no counter.
+    - rid: 6235838448500211835
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line. {0} = customer description.
+    - rid: 6235838448500211836
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line. {0} = tool name.
+    - rid: 6235838448500211837
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line when a tool shows nothing. {0} = tool name.
+    - rid: 6235838448500211838
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line when a tool reveals a clue. {0} = tool name, {1}
+          = the clue.
+    - rid: 6235838448500211839
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line, end of a visit.
+    - rid: 6235838448500211840
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line, end of a visit. A mistake.
+    - rid: 6235838448500211841
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line, end of a visit. A mistake.
+    - rid: 6235838448500211842
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line, end of a visit. Correct.
+    - rid: 6235838448500211843
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line, end of a visit.
+    - rid: 6235838448500211844
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line, end of a visit.
+    - rid: 6235838448500211845
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line. {0} = creature name.
+    - rid: 6235838448500211846
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line when a creature page is unlocked. {0} = creature
+          name.
+    - rid: 6235838448500211847
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line when the player names a creature correctly. {1} =
+          bonus money.
+    - rid: 6235838448500211848
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line when a creature was refused without being named.
+    - rid: 6235838448500211849
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Log line on later nights: the creature stays until the right
+          counter is used.'
+    - rid: 6235838448500211850
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line.
+    - rid: 6235838448500211851
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line. {0} = hints left, {1} = the hint.
+    - rid: 6235838448500211852
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line.
+    - rid: 6235838448500211853
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Gut-feeling hint pointing at the mirror. Must never say the
+          word monster.
+    - rid: 6235838448500211854
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Gut-feeling hint pointing at the flashlight.
+    - rid: 6235838448500211855
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Gut-feeling hint pointing at the bulb.
+    - rid: 6235838448500211856
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Gut-feeling hint pointing at garlic.
+    - rid: 6235838448500211857
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Gut-feeling hint pointing at salt.
+    - rid: 6235838448500211858
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Gut-feeling hint pointing at the money check.
+    - rid: 6235838448500211859
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Hint when nothing has been taught yet.
+    - rid: 6235838448500211860
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Top of the register: the money the customer handed over.
+          {0} = amount.'
+    - rid: 6235838448500211861
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Keypad title while typing the total of the order.
+    - rid: 6235838448500211862
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Keypad title while typing the change to give back. 'Sukli'
+          is the everyday word.
+    - rid: 6235838448500211863
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Under an item on the counter until it is tapped.
+    - rid: 6235838448500211864
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: An item line. {0} = quantity, {1} = product name.
+    - rid: 6235838448500211865
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Unit price shown after tapping an item.
+    - rid: 6235838448500211866
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Bottle deposit shown on a take-out bottle.
+    - rid: 6235838448500211867
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Result after a sale with no mistakes.
+    - rid: 6235838448500211868
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Result line. {0} = the right total, {1} = what the player
+          typed.
+    - rid: 6235838448500211869
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Result line. {0} = the right change, {1} = what the player
+          gave.
+    - rid: 6235838448500211870
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button that closes the sale result.
+    - rid: 6235838448500211871
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title of the results screen. {0} = night number.
+    - rid: 6235838448500211872
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results line.
+    - rid: 6235838448500211873
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Results line: how many sales had no math mistakes.'
+    - rid: 6235838448500211874
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Results line: monsters correctly refused.'
+    - rid: 6235838448500211875
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results line.
+    - rid: 6235838448500211876
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results line.
+    - rid: 6235838448500211877
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results line.
+    - rid: 6235838448500211878
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button on the results screen.
+    - rid: 6235838448500211879
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button on the results screen after the last night.
+    - rid: 6235838448500211880
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Game over screen. {0} = night number.
+    - rid: 6235838448500211881
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title of the ending screen.
+    - rid: 6235838448500211882
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button on the game over screen.
+    - rid: 6235838448500211883
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button back to the main menu.
+    - rid: 6235838448500211884
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title of the pause screen.
+    - rid: 6235838448500211885
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button on the pause screen.
+    - rid: 6235838448500211886
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button on the pause screen: the bestiary, which is Lola Sari''s
+          journal. Short, it must fit a button.'
+    - rid: 6235838448500211887
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title of the panel where the player names the creature.
+    - rid: 6235838448500211888
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button: refuse without naming the creature.'
+    - rid: 6235838448500211889
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button: close the panel without deciding.'
+    - rid: 6235838448500211890
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Title of the bestiary screen: her journal of the creatures
+          she faced.'
+    - rid: 6235838448500211891
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: How many creature pages are unlocked.
+    - rid: 6235838448500211892
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button that closes the bestiary.
+    - rid: 6235838448500211893
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Page of a creature the player has not unlocked. Must reveal
+          nothing.
+    - rid: 6235838448500211894
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Top of a creature page. {0} = name, {1} = region of origin.
+    - rid: 6235838448500211895
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Under the name on a creature page.
+    - rid: 6235838448500211896
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Heading of the list of clues that give a creature away.
+    - rid: 6235838448500211897
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: One clue. {0} = description of the clue, {1} = the tool that
+          shows it.
+    - rid: 6235838448500211898
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: What makes the creature leave. {0} = the counter's name.
+    - rid: 6235838448500211906
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Main menu button that opens the options (language, bestiary).
+    - rid: 6235838448500211907
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button that closes the options.
+    - rid: 6235838448500211912
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title of the card shown before each night. {0} = night number.
+    - rid: 6235838448500211913
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line above the night's note. The rule texts on the Night assets
+          are her notes to Berto.
+    - rid: 6235838448500211914
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button that closes the note and starts the night.
+    - rid: 6235838448500211915
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Hint at the bottom of the last scene.
+    - rid: 6235838448500211916
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Name of the speaker: Berto''s mother.'
+    - rid: 6235838448500211917
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Name of the speaker: the player character.'
+    - rid: 6235838448500211918
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. His mother calls for him.
+    - rid: 6235838448500211919
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. Berto answers.
+    - rid: 6235838448500211920
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. First hint that something is wrong with
+          the sun.
+    - rid: 6235838448500211921
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. Berto, narration.
+    - rid: 6235838448500211922
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. His mother sees him change.
+    - rid: 6235838448500211923
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. The transformation begins.
+    - rid: 6235838448500211924
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'DRAFT. Last scene. Narration: he swallowed the sun.'
+    - rid: 6235838448500211925
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. His mother calls again.
+    - rid: 6235838448500211926
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'DRAFT. Last scene. The reveal. Note: in the traditional stories
+          the Bakunawa swallows the moon; see docs/STORY.md.'
+    - rid: 6235838448500211927
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. The twist stated.
+    - rid: 6235838448500211928
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Last scene. Points to Endless Mode.
+    - rid: 6235838448500211929
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Main menu entry that appears after the story is finished.
+          Banish 50 monsters to become human again.
+    - rid: 6235838563737141314
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Log line when a scared child runs off. Do not explain why.
+    - rid: 6235838563737141319
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Name of the speaker: Berto''s grandmother, heard as a voice
+          over a black screen.'
+    - rid: 6235838563737141320
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Opening scene. Lola Sari's voice.
+    - rid: 6235838563737141321
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Opening scene.
+    - rid: 6235838563737141322
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Opening scene. Must not reveal the twist.
+    - rid: 6235838563737141323
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Opening scene. Points to the notes shown before each
+          night.
+    - rid: 6235838563737141324
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Opening scene. A quiet foreshadowing; it must not reveal
+          the twist.
+    - rid: 6235838563737141325
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Top right during Endless Night: how many monsters have been
+          banished out of the goal.'
+    - rid: 6235838563737141326
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title of the ending screen of Endless Night.
+    - rid: 6235838563737141327
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Scene when Berto becomes human again. Narration.
+    - rid: 6235838563737141328
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Narration.
+    - rid: 6235838563737141329
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Narration. The sun returns.
+    - rid: 6235838563737141330
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. His mother.
+    - rid: 6235838563737141331
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Berto answers.
+    - rid: 6235838563737141332
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: DRAFT. Narration. The end.
+    - rid: 6235839040667254851
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Prompt / button: go back to the grille window to serve. On
+          PC it is shown as "[E] ...".'
+    - rid: 6235839040667254852
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button while serving: leave the counter and walk around the
+          store.'
+    - rid: 6235839040667254853
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Shown while walking when a customer is waiting at the grille.

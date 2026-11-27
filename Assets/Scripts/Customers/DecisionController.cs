@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Tindahan.Data;
+using Tindahan.Game;
 using Tindahan.Register;
 using UnityEngine;
 
@@ -11,28 +12,56 @@ namespace Tindahan.Customers
     ///   serve a monster   -> lose a life and the creature attacks
     ///   serve a human     -> the cash register sale starts; cash changes when it ends
     ///   refuse a human    -> reputation - 1
-    ///   refuse a monster  -> correct; the first time unlocks its bestiary entry
+    ///   refuse a monster  -> correct. Nights 1-2 the first refusal unlocks its bestiary entry.
+    ///                        Night 3+: naming it right (Kilalanin) unlocks it and pays a bonus;
+    ///                        a wrong or skipped name sends it away angry.
+    ///   id_required night, creature has a counter: refusing is not enough. It stays until the
+    ///                        player uses the counter, and attacks if patience runs out first.
     ///   human times out   -> reputation - 1
     /// </summary>
     public class DecisionController : MonoBehaviour
     {
         [SerializeField] private CustomerSpawner spawner;
         [SerializeField] private CashRegister register;
+        [SerializeField, Tooltip("Optional. Opens when the player refuses on a night where naming is available.")]
+        private IdentifyPanel identifyPanel;
         [SerializeField, Min(1)] private int startingLives = 3;
         [SerializeField] private int startingReputation = 5;
 
-        public NightState State { get; } = new NightState();
+        /// <summary>Shared with the GameManager so lives, reputation and cash carry over between nights.</summary>
+        public NightState State { get; private set; }
 
         /// <summary>A customer visit is over. SaveService will listen to this.</summary>
         public event Action<VisitRecord> VisitFinished;
         public event Action<CreatureSO> MonsterAttacked;
         public event Action<CreatureSO> BestiaryUnlocked;
+        /// <summary>The player named the creature correctly (creature, bonus centavos).</summary>
+        public event Action<CreatureSO, int> Identified;
+        public event Action<CreatureSO> CreatureLeftAngry;
+        /// <summary>The creature was refused but is still there: it needs its counter.</summary>
+        public event Action<CreatureSO> CreatureStays;
         public event Action GameOver;
 
         // The human currently being served at the register.
         private Customer atRegister;
 
-        private void Awake() => State.Reset(startingLives, startingReputation);
+        /// <summary>True on nights where the player may name the creature (Night 3 onwards).</summary>
+        public bool IdentifyAvailable => spawner.Night != null && IdentificationRules.IsAvailable(spawner.Night);
+
+        private void Awake()
+        {
+            GameManager gm = GameManager.Instance;
+            if (gm != null)
+            {
+                State = gm.State;
+            }
+            else
+            {
+                // The scene was opened without a GameManager (a test scene): use a fresh state.
+                State = new NightState();
+                State.Reset(startingLives, startingReputation);
+            }
+        }
 
         private void OnEnable()
         {
@@ -46,7 +75,11 @@ namespace Tindahan.Customers
             register.SaleCompleted -= OnSaleCompleted;
         }
 
-        private void OnCustomerArrived(Customer customer) => customer.TimedOut += OnTimedOut;
+        private void OnCustomerArrived(Customer customer)
+        {
+            customer.TimedOut += OnTimedOut;
+            customer.Fled += OnFled;
+        }
 
         // ---- button hooks ----
 
@@ -61,7 +94,7 @@ namespace Tindahan.Customers
                 // Selling to a monster: it attacks right away, so there is no sale to make.
                 State.ServedMonster();
                 MonsterAttacked?.Invoke(c.Template.creature);
-                Finish(c, Decision.Served, null);
+                Finish(c, Decision.Served, null, true);
                 if (State.IsGameOver) EndGame();
                 return;
             }
@@ -72,22 +105,57 @@ namespace Tindahan.Customers
             register.BeginSale(c.Order, c.Tendered);
         }
 
-        /// <summary>"Wala po" button.</summary>
-        public void Refuse()
+        /// <summary>"Wala po" button. Opens the naming panel when it is available, otherwise refuses at once.</summary>
+        public void RequestRefuse()
         {
             Customer c = spawner.Current;
-            if (!CanDecide(c)) return;
+            if (!CanRefuse(c)) return;
 
-            if (c.IsMonster)
+            if (identifyPanel != null && IdentifyAvailable) identifyPanel.Open();
+            else RefuseWithGuess(null);
+        }
+
+        /// <summary>Refuse without naming anyone.</summary>
+        public void Refuse() => RefuseWithGuess(null);
+
+        /// <summary>Refuse and record which creature the player named (null = skipped).</summary>
+        public void RefuseWithGuess(CreatureSO guess)
+        {
+            Customer c = spawner.Current;
+            if (!CanRefuse(c)) return;
+
+            c.IdentifiedCreature = guess;
+            c.IdCorrect = IdentificationRules.Evaluate(c.Template, guess);
+
+            RefusalOutcome outcome = RefusalRules.Resolve(c.Night, c.Template, c.CounterApplied, c.IdCorrect);
+            switch (outcome)
             {
-                if (State.RefusedMonster(c.Template.creature))
-                    BestiaryUnlocked?.Invoke(c.Template.creature);
+                case RefusalOutcome.HumanRefused:
+                    State.RefusedHuman();
+                    Finish(c, Decision.Refused, null);
+                    break;
+
+                case RefusalOutcome.MonsterStays:
+                    c.RefusalPending = true;
+                    CreatureStays?.Invoke(c.Template.creature);
+                    break;
+
+                default:
+                    MonsterLeaves(c, outcome);
+                    break;
             }
-            else
+        }
+
+        /// <summary>CounterController calls this when the right counter was used.</summary>
+        public void OnCounterApplied(Customer c)
+        {
+            // The creature was already refused and was waiting for this: now it can leave.
+            if (c.RefusalPending && c.State == CustomerState.Waiting)
             {
-                State.RefusedHuman();
+                c.RefusalPending = false;
+                RefusalOutcome outcome = RefusalRules.Resolve(c.Night, c.Template, true, c.IdCorrect);
+                MonsterLeaves(c, outcome);
             }
-            Finish(c, Decision.Refused, null);
         }
 
         // ---- events ----
@@ -102,19 +170,67 @@ namespace Tindahan.Customers
             Finish(c, Decision.Served, sale);
         }
 
+        // The scared child ran off. No sale, no life lost, no reputation lost.
+        private void OnFled(Customer c) => Finish(c, Decision.Fled, null);
+
         private void OnTimedOut(Customer c)
         {
+            // A creature that was refused without its counter attacks when patience runs out.
+            if (c.IsMonster && c.RefusalPending)
+            {
+                State.MonsterAttack();
+                MonsterAttacked?.Invoke(c.Template.creature);
+                Finish(c, Decision.TimedOut, null, true);
+                if (State.IsGameOver) EndGame();
+                return;
+            }
+
             if (!c.IsMonster) State.TimedOutHuman();
             Finish(c, Decision.TimedOut, null);
         }
 
         // ---- helpers ----
 
-        private static bool CanDecide(Customer c) => c != null && c.State == CustomerState.Waiting;
+        // A scared child cannot be served or refused: it runs off by itself.
+        private static bool CanDecide(Customer c) => c != null && c.State == CustomerState.Waiting && !c.IsScared;
 
-        private void Finish(Customer c, Decision decision, SaleResult sale)
+        // A creature that is already refused and waiting for its counter cannot be refused again.
+        private static bool CanRefuse(Customer c) => CanDecide(c) && !c.RefusalPending;
+
+        // A monster leaves after a correct refusal (and its counter, where one is needed).
+        private void MonsterLeaves(Customer c, RefusalOutcome outcome)
+        {
+            CreatureSO creature = c.Template.creature;
+
+            // Rule 8: on nights 1-2 the first refusal unlocks the entry; later only a correct name does.
+            bool unlocks = c.Night.nightNo <= IdentificationRules.AutoUnlockUntilNight || c.IdCorrect == true;
+            if (unlocks)
+            {
+                if (State.RefusedMonster(creature)) BestiaryUnlocked?.Invoke(creature);
+            }
+            else
+            {
+                State.RefusedMonsterNoUnlock();
+            }
+
+            if (c.IdCorrect == true)
+            {
+                State.AwardIdentification(IdentificationRules.BonusCentavos, IdentificationRules.BonusReputation);
+                Identified?.Invoke(creature, IdentificationRules.BonusCentavos);
+            }
+            else if (outcome == RefusalOutcome.MonsterLeftAngry)
+            {
+                State.MarkAngry(creature);
+                CreatureLeftAngry?.Invoke(creature);
+            }
+
+            Finish(c, Decision.Refused, null);
+        }
+
+        private void Finish(Customer c, Decision decision, SaleResult sale, bool lostLife = false)
         {
             c.TimedOut -= OnTimedOut;
+            c.Fled -= OnFled;
 
             var toolNames = new List<string>();
             foreach (DetectTool t in c.ToolsUsed) toolNames.Add(t.ToString());
@@ -127,10 +243,12 @@ namespace Tindahan.Customers
                 WasAnomaly = c.IsMonster,
                 ToolsUsed = string.Join(",", toolNames),
                 HintsUsed = c.HintsUsed,
-                Sale = sale
+                Sale = sale,
+                IdentifiedCreature = c.IdentifiedCreature,
+                IdCorrect = c.IdCorrect
             });
 
-            c.Leave();
+            if (decision == Decision.Fled) c.RunAway(); else c.Leave(lostLife);
             spawner.NotifyCustomerGone();
         }
 

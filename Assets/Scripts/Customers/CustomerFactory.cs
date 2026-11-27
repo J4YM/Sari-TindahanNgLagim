@@ -14,7 +14,8 @@ namespace Tindahan.Customers
     {
         /// <summary>Returns null (and logs why) if the template is unfair or no order can be made.</summary>
         public static Customer Create(CustomerTemplateSO template, NightSO night, ContentDatabase db,
-                                      ICollection<TellSO> taught, System.Random rng, Vector3 position)
+                                      ICollection<TellSO> taught, System.Random rng, Vector3 position,
+                                      Quaternion? facing = null)
         {
             if (!FairnessRules.IsTemplateFair(template, taught, out string reason))
             {
@@ -32,6 +33,9 @@ namespace Tindahan.Customers
 
             GameObject body = CreateBody(template);
             body.transform.position = position;
+            // Face the grille window. The spawn point says which way that is; without one, face the camera.
+            if (facing.HasValue) body.transform.rotation = facing.Value;
+            else FacePlayer(body.transform);
             var customer = body.AddComponent<Customer>();
             customer.Init(template, night, order, tendered);
 
@@ -71,11 +75,26 @@ namespace Tindahan.Customers
             customer.AddTell(effect);
         }
 
+        /// <summary>
+        /// Turns the customer to face the player's camera (the grille), flat on the ground.
+        /// glTF models face +Z, so LookRotation toward the camera puts their front toward the player.
+        /// </summary>
+        private static void FacePlayer(Transform body)
+        {
+            Camera cam = Camera.main;
+            // No camera yet: assume the player stands at the origin looking along +Z, so face back toward -Z.
+            Vector3 toPlayer = cam != null ? cam.transform.position - body.position : Vector3.back;
+            toPlayer.y = 0f;   // never tilt up or down
+            if (toPlayer.sqrMagnitude > 0.001f)
+                body.rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
+        }
+
         private static GameObject CreateBody(CustomerTemplateSO template)
         {
             ArchetypeSO archetype = template.archetype;
             if (archetype != null && archetype.model != null)
-                return Object.Instantiate(archetype.model);
+                return ModelFitter.Fit(archetype.model, "Customer_" + template.displayName,
+                                       ModelFitter.HeightFor(archetype.ageGroup), ModelFitter.LiftFor(archetype.ageGroup));
 
             // Placeholder: a coloured capsule. The colour comes from the archetype name so each look is distinct.
             var root = new GameObject("Customer_" + template.displayName);
@@ -88,7 +107,7 @@ namespace Tindahan.Customers
 
             string key = archetype != null ? archetype.archetypeName : template.displayName;
             float hue = (Mathf.Abs((key ?? "").GetHashCode()) % 100) / 100f;
-            capsule.GetComponent<Renderer>().material.color = Color.HSVToRGB(hue, 0.45f, 0.85f);
+            RendererTint.SetColor(capsule.GetComponent<Renderer>(), Color.HSVToRGB(hue, 0.45f, 0.85f));
             return root;
         }
     }
