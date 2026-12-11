@@ -11,10 +11,18 @@ namespace Tindahan.Customers
     {
         public override void ApplyPassive(int subtlety)
         {
-            if (Tell.audioClip == null) return;
+            // A real recording if the TellSO has one, otherwise a generated stand-in.
+            AudioClip clip = Tell.audioClip;
+            if (clip == null)
+            {
+                if (Tell.name.Contains("HoofSteps")) { clip = ProceduralSounds.Clop(); Customer.NoShoeSound = true; }
+                else if (Tell.name.Contains("TikTik")) clip = ProceduralSounds.TikTik();
+                else if (Tell.name.Contains("BabyCry")) clip = ProceduralSounds.BabyCry();
+            }
+            if (clip == null) return;
 
             AudioSource source = gameObject.AddComponent<AudioSource>();
-            source.clip = Tell.audioClip;
+            source.clip = clip;
             source.loop = true;
             source.spatialBlend = 1f;   // 3D sound
             source.maxDistance = 10f;
@@ -27,7 +35,9 @@ namespace Tindahan.Customers
                 // 0 at distance 0 (silent when near) up to 1 at max distance (loud when far).
                 source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, AnimationCurve.Linear(0f, 0f, 1f, 1f));
             }
-            source.Play();
+            Tindahan.Game.SoundChannel.Attach(source, Tindahan.Game.SoundGroup.Effects);
+            // The baby only starts crying once it has been at the grille a moment.
+            if (Tell.name.Contains("BabyCry")) source.PlayDelayed(2.5f); else source.Play();
         }
     }
 }

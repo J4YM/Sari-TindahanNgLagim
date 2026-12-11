@@ -63,7 +63,7 @@ namespace Tindahan.EditorTools
             database = AssetDatabase.LoadAssetAtPath<ContentDatabase>("Assets/Data/ContentDatabase.asset");
 
             // --- camera (so Unity does not warn "no cameras rendering") ---
-            var cam = new GameObject("Main Camera", typeof(Camera));
+            var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));   // the listener makes sound audible
             cam.tag = "MainCamera";
             cam.GetComponent<Camera>().backgroundColor = new Color(0.05f, 0.08f, 0.05f);
             cam.GetComponent<Camera>().clearFlags = CameraClearFlags.SolidColor;
@@ -107,52 +107,85 @@ namespace Tindahan.EditorTools
             {
                 nightRefs = NightSceneBuilder.Build(cam.GetComponent<Camera>(), root, database, register);
                 regParent = NewPanel("RegisterPanel", root, 0, 0, 1, 1);
-                regParent.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.05f, 0.96f);
+                regParent.GetComponent<Image>().color = new Color(0.16f, 0.10f, 0.06f, 1f);   // dark wooden counter
                 SetRef(ui, "registerPanel", regParent.gameObject);
                 // He cannot walk away from the counter in the middle of a sale.
                 SetRef(nightRefs.PlayerMode, "registerPanel", regParent.gameObject);
             }
 
-            // --- customer's bayad, always visible at the top ---
-            TMP_Text tendered = NewText("TenderedText", regParent, "", 56, 0.03f, 0.88f, 0.97f, 0.98f);
-            tendered.color = new Color(1f, 0.9f, 0.4f);
+            // ===== the register screen: a wooden counter, a paper receipt, the customer's money, a calculator =====
+            Color ink = new Color(0.16f, 0.12f, 0.09f);
+            Color cream = new Color(1f, 0.94f, 0.78f);
 
-            // --- order items (left) ---
-            RectTransform items = NewPanel("Items", regParent, 0.03f, 0.10f, 0.40f, 0.85f);
+            // --- the customer's bayad across the top: the amount, and the real coins and bills they put down ---
+            RectTransform bayad = NewPanel("BayadStrip", regParent, 0.03f, 0.83f, 0.97f, 0.98f);
+            WoodLook(bayad, new Color(0.45f, 0.4f, 0.37f, 1f));
+            TMP_Text tendered = NewText("TenderedText", bayad, "", 52, 0.02f, 0.05f, 0.30f, 0.95f);
+            tendered.color = new Color(1f, 0.85f, 0.4f);
+            tendered.fontStyle = FontStyles.Bold;
+            tendered.alignment = TextAlignmentOptions.MidlineLeft;
+            RectTransform tenderedMoneyRect = NewRect("TenderedMoney", bayad, 0.32f, 0.04f, 0.985f, 0.96f);
+            var tenderedMoney = tenderedMoneyRect.gameObject.AddComponent<MoneyRowView>();
+
+            // --- the order, written on a paper receipt (left) ---
+            RectTransform receipt = NewPanel("Receipt", regParent, 0.03f, 0.06f, 0.40f, 0.80f);
+            receipt.GetComponent<Image>().color = new Color(0.93f, 0.89f, 0.76f, 1f);   // old paper
+            TMP_Text receiptTitle = NewText("ReceiptTitle", receipt, "ORDER", 46, 0.05f, 0.90f, 0.95f, 0.99f);
+            receiptTitle.color = ink; receiptTitle.fontStyle = FontStyles.Bold;
+            RectTransform line = NewRect("TitleLine", receipt, 0.06f, 0.895f, 0.94f, 0.90f);
+            line.gameObject.AddComponent<Image>().color = new Color(ink.r, ink.g, ink.b, 0.6f);
+            RectTransform items = NewRect("Items", receipt, 0.04f, 0.03f, 0.96f, 0.88f);
             var itemLayout = items.gameObject.AddComponent<VerticalLayoutGroup>();
-            itemLayout.spacing = 10; itemLayout.padding = new RectOffset(10, 10, 10, 10);
+            itemLayout.spacing = 6; itemLayout.padding = new RectOffset(8, 8, 8, 8);
             itemLayout.childControlHeight = true; itemLayout.childControlWidth = true;
             itemLayout.childForceExpandHeight = false;
 
-            // --- the one keypad (right): type the total, press OK, type the sukli, press OK ---
-            RectTransform keypadPanel = NewPanel("KeypadPanel", regParent, 0.45f, 0.03f, 0.97f, 0.86f);
+            // --- the one keypad (right), built like a calculator ---
+            RectTransform keypadPanel = NewPanel("KeypadPanel", regParent, 0.44f, 0.06f, 0.97f, 0.80f);
+            WoodLook(keypadPanel, new Color(0.5f, 0.46f, 0.44f, 1f));
             var keypad = keypadPanel.gameObject.AddComponent<KeypadUI>();
-            TMP_Text prompt = NewText("PromptText", keypadPanel, "", 44, 0.05f, 0.89f, 0.95f, 0.99f);
-            prompt.color = new Color(0.7f, 0.9f, 0.7f);
-            TMP_Text display = NewText("Display", keypadPanel, "₱0", 72, 0.05f, 0.76f, 0.95f, 0.88f);
+            TMP_Text prompt = NewText("PromptText", keypadPanel, "", 48, 0.05f, 0.905f, 0.95f, 0.99f);
+            prompt.color = cream; prompt.fontStyle = FontStyles.Bold;
+
+            RectTransform lcd = NewPanel("Screen", keypadPanel, 0.06f, 0.745f, 0.94f, 0.895f);
+            lcd.GetComponent<Image>().color = new Color(0.03f, 0.09f, 0.05f, 1f);   // dark green glass
+            TMP_Text display = NewText("Display", lcd, "₱0", 84, 0.04f, 0.05f, 0.96f, 0.95f);
+            display.color = new Color(0.5f, 1f, 0.6f);
+            display.alignment = TextAlignmentOptions.MidlineRight;
+            display.fontStyle = FontStyles.Bold;
             SetRef(keypad, "register", register);
             SetRef(keypad, "display", display);
             SetRef(keypad, "promptText", prompt);
 
-            RectTransform grid = NewRect("Keys", keypadPanel, 0.05f, 0.03f, 0.95f, 0.74f);
+            RectTransform grid = NewRect("Keys", keypadPanel, 0.05f, 0.03f, 0.95f, 0.73f);
             var gridLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
             gridLayout.cellSize = new Vector2(250, 105);
             gridLayout.spacing = new Vector2(12, 10);
             gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             gridLayout.constraintCount = 3;
             gridLayout.childAlignment = TextAnchor.UpperCenter;
-            foreach (string key in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "<", "C", "OK" })
+            foreach (string key in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "<", "OK" })
             {
                 Button b = NewButton(key, grid, key);
+                // Painted keys: green OK, red clear, bare wood for the rest.
+                ButtonStyle.Apply(b, key == "OK" ? ButtonKind.Serve : key == "C" ? ButtonKind.Refuse : ButtonKind.Wood);
+                b.GetComponentInChildren<TMP_Text>().fontSize = 56;
                 UnityEventTools.AddStringPersistentListener(b.onClick, keypad.Press, key);
             }
 
-            // --- feedback panel (after Give), drawn last so it sits on top ---
-            RectTransform feedback = NewPanel("FeedbackPanel", root, 0.25f, 0.3f, 0.75f, 0.7f);
-            TMP_Text feedbackText = NewText("FeedbackText", feedback, "", 44, 0.05f, 0.35f, 0.95f, 0.95f);
+            // --- feedback panel (after Give), drawn last so it sits on top: result text, the right change in real money ---
+            RectTransform feedback = NewPanel("FeedbackPanel", root, 0.22f, 0.2f, 0.78f, 0.8f);
+            WoodLook(feedback, new Color(0.42f, 0.38f, 0.36f, 1f));
+            TMP_Text feedbackText = NewText("FeedbackText", feedback, "", 46, 0.05f, 0.56f, 0.95f, 0.96f);
+            feedbackText.fontStyle = FontStyles.Bold;
+            TMP_Text changeLabel = NewText("ChangeLabel", feedback, "", 34, 0.05f, 0.45f, 0.95f, 0.56f);
+            changeLabel.color = cream;
+            RectTransform changeMoneyRect = NewRect("ChangeMoney", feedback, 0.05f, 0.22f, 0.95f, 0.45f);
+            var changeMoney = changeMoneyRect.gameObject.AddComponent<MoneyRowView>();
             Button next = NewButton("Next", feedback, "Next customer");
+            ButtonStyle.Apply(next, ButtonKind.Serve);
             RectTransform nextRt = (RectTransform)next.transform;
-            nextRt.anchorMin = new Vector2(0.3f, 0.05f); nextRt.anchorMax = new Vector2(0.7f, 0.3f);
+            nextRt.anchorMin = new Vector2(0.3f, 0.04f); nextRt.anchorMax = new Vector2(0.7f, 0.2f);
             nextRt.offsetMin = nextRt.offsetMax = Vector2.zero;
             if (night)
             {
@@ -176,6 +209,9 @@ namespace Tindahan.EditorTools
             SetRef(ui, "itemContainer", items);
             SetRef(ui, "itemPrefab", itemPrefab);
             SetRef(ui, "tenderedText", tendered);
+            SetRef(ui, "tenderedMoney", tenderedMoney);
+            SetRef(ui, "changeMoney", changeMoney);
+            SetRef(ui, "changeLabel", changeLabel);
             SetRef(ui, "feedbackText", feedbackText);
 
             // The result, ending, game over and pause screens go last so they cover everything else.
@@ -206,10 +242,11 @@ namespace Tindahan.EditorTools
 
             var go = new GameObject("OrderItem", typeof(RectTransform), typeof(Image),
                                     typeof(LayoutElement), typeof(OrderItemView));
-            go.GetComponent<Image>().color = new Color(0.3f, 0.3f, 0.25f, 1f);
+            go.GetComponent<Image>().color = new Color(0.16f, 0.12f, 0.09f, 0.07f);   // a faint stripe on the paper
             go.GetComponent<LayoutElement>().preferredHeight = 130;
             TMP_Text label = NewText("Label", (RectTransform)go.transform, "", 30, 0.03f, 0.03f, 0.97f, 0.97f);
             label.alignment = TextAlignmentOptions.Left;
+            label.color = new Color(0.16f, 0.12f, 0.09f);   // ink on paper
             label.raycastTarget = false;
             SetRef(go.GetComponent<OrderItemView>(), "label", label);
 
@@ -219,6 +256,16 @@ namespace Tindahan.EditorTools
         }
 
         // ------------------------------------------------------------ small UI helpers
+
+        /// <summary>Gives a panel the weathered wood-plank picture (same art as the buttons), tinted.</summary>
+        private static void WoodLook(RectTransform panel, Color tint)
+        {
+            Image image = panel.GetComponent<Image>();
+            image.sprite = ButtonStyle.Plank(ButtonKind.Wood);
+            image.type = Image.Type.Sliced;
+            image.color = tint;
+        }
+
 
         internal static RectTransform NewRect(string name, Transform parent, float xMin, float yMin, float xMax, float yMax)
         {

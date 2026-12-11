@@ -34,6 +34,7 @@ namespace Tindahan.Customers
         /// <summary>"Baliktad na damit" button.</summary>
         public void UseInsideOutShirt()
         {
+            if (Tindahan.Game.Tutorial.Intercept("shirt", UseInsideOutShirt)) return;
             Customer c = spawner.Current;
             if (c == null || c.State != CustomerState.Waiting) return;
 

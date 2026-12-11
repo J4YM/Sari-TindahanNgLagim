@@ -41,12 +41,15 @@ namespace Tindahan.Player
         [SerializeField] private CustomerSpawner spawner;
         [SerializeField] private DecisionController decisions;
 
+        /// <summary>The player object (turns around for the mirror).</summary>
+        public Transform PlayerBody => player.transform;
+
         public Mode Current { get; private set; } = Mode.Serving;
 
         private InputAction interact;
         private bool moving;   // true during the short glide to / from the counter
 
-        private static bool IsTouch => Touchscreen.current != null && Application.isMobilePlatform;
+        private static bool IsTouch => TouchMode.IsTouch;   // what the player used last (touch or keyboard)
 
         private void Awake()
         {
@@ -75,7 +78,8 @@ namespace Tindahan.Player
 
         private void Update()
         {
-            if (Time.timeScale > 0f && interact.WasPressedThisFrame()) Toggle();
+            if (Time.timeScale > 0f && !Tindahan.Game.NightGuide.BlocksInteract && interact.WasPressedThisFrame()) Toggle();
+            if (touchControls != null) touchControls.SetActive(Current == Mode.Walking && IsTouch);   // follows the input in use
             UpdateCursor();
             UpdatePrompt();
         }
@@ -151,7 +155,7 @@ namespace Tindahan.Player
         {
             Current = mode;
             bool serving = mode == Mode.Serving;
-            player.enabled = !serving;
+            player.enabled = !serving && !Tindahan.Game.NightGuide.IsOpen;   // he stands still during the walkthrough
 
             servingHud.alpha = serving ? 1f : 0f;
             servingHud.interactable = serving;
@@ -166,7 +170,7 @@ namespace Tindahan.Player
         private void UpdateCursor()
         {
             // Lock the mouse only while walking on PC, and never while the game is paused.
-            bool lockIt = Current == Mode.Walking && !IsTouch && Time.timeScale > 0f;
+            bool lockIt = Current == Mode.Walking && !IsTouch && Time.timeScale > 0f && !Tindahan.Game.NightGuide.IsOpen;
             Cursor.lockState = lockIt ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !lockIt;
         }

@@ -54,6 +54,12 @@ namespace Tindahan.Game
 
         public string Language => Player.language;
 
+        /// <summary>True when the save and the language started fine. False means StartupError says why.</summary>
+        public bool IsReady => Service != null && Player != null;
+
+        /// <summary>If starting up failed (for example the save database could not open), the reason. Shown on the menu.</summary>
+        public string StartupError { get; private set; }
+
         private void Awake()
         {
             // Only the first GameManager survives. Scenes can each contain one so they work on their own.
@@ -65,16 +71,25 @@ namespace Tindahan.Game
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
-            // Wait for the Localization system before any text is requested.
-            UiText.Initialize();
+            // A failure here (on a phone, say) must not leave the menu silently dead: remember why, show it on the menu.
+            try
+            {
+                // Wait for the Localization system before any text is requested.
+                UiText.Initialize();
 
-            Service = new SaveService(useMemoryDatabase ? ":memory:" : SaveService.DefaultPath);
-            string platform = Application.platform == RuntimePlatform.Android ? "android" : "pc";
-            Player = Service.GetOrCreatePlayer(platform, UiText.Filipino);
-            UiText.SetLanguage(Player.language);   // the saved choice decides the language
+                Service = new SaveService(useMemoryDatabase ? ":memory:" : SaveService.DefaultPath);
+                string platform = Application.platform == RuntimePlatform.Android ? "android" : "pc";
+                Player = Service.GetOrCreatePlayer(platform, UiText.Filipino);
+                UiText.SetLanguage(Player.language);   // the saved choice decides the language
 
-            Run = Service.LoadLatestRun(Player.player_id);
-            LoadStateFromRun();
+                Run = Service.LoadLatestRun(Player.player_id);
+                LoadStateFromRun();
+            }
+            catch (System.Exception e)
+            {
+                StartupError = e.GetType().Name + ": " + e.Message;
+                Debug.LogError("GameManager failed to start: " + e);
+            }
         }
 
         private void OnDestroy()

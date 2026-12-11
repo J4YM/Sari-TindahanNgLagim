@@ -31,8 +31,12 @@ namespace Tindahan.Bestiary
             List<BestiaryEntry> entries = BestiaryBuilder.Build(
                 gm.Database.creatures, gm.Service.GetBestiaryUnlocks(gm.Player.player_id));
 
+            // Lola Sari's journal is complete from the start, so the player knows what to look out for.
+            // The save still records which creatures were caught, for "times caught".
+            entries = entries.ConvertAll(e => new BestiaryEntry(e.Creature, true, e.TimesCaught));
+
             RebuildList(entries);
-            progressText.text = UiText.Get(K.BestiaryProgress, BestiaryBuilder.CountUnlocked(entries), entries.Count);
+            progressText.text = "";
             if (entries.Count > 0) Show(entries[0]);
 
             panel.SetActive(true);

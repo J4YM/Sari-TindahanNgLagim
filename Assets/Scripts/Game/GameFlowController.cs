@@ -8,6 +8,7 @@ using Tindahan.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Tindahan.Game
 {
@@ -36,6 +37,10 @@ namespace Tindahan.Game
         [SerializeField] private GameObject pausePanel;
         [SerializeField, Tooltip("Lola Sari's note, shown before each night.")] private GameObject notePanel;
         [SerializeField, Tooltip("Plays the story scenes (opening, last scene, human again).")] private FinalSceneController finalScene;
+        [SerializeField, Tooltip("The twist film after the final night (Berto becomes the Bakunawa), then the credits.")]
+        private EndingCinematic endingCinematic;
+        [SerializeField, Tooltip("The walkthrough before the first customer of Night 1.")]
+        private NightGuide nightGuide;
 
         [Header("Texts")]
         [SerializeField] private TMP_Text resultsText;
@@ -56,6 +61,9 @@ namespace Tindahan.Game
         [SerializeField] private int salt = 3;
 
         private GameManager gm;
+        private ScreenFader fader;          // fade out / fade in between nights
+        private GameObject noteBackdrop;    // the blurred store behind Lola Sari's note
+        private RenderTexture blurred;
         private bool paused;
         private int pendingNight;       // the night waiting behind the note card
         private int endlessBanished;    // monsters banished so far in this Endless run
@@ -83,13 +91,15 @@ namespace Tindahan.Game
                 return;
             }
             gm.EnsureRun();
+            AddSettingsToPause();
+            fader = ScreenFader.Create();
             if (endlessText != null) endlessText.gameObject.SetActive(gm.IsEndless);
 
             // A new story run starts with Lola Sari's voice over a black screen.
             if (ShouldPlayOpening() && finalScene != null)
             {
                 int night = gm.Run.current_night;
-                finalScene.Play(StoryScript.OpeningScene, () => BeginNight(night), openingVoice, redden: false);
+                finalScene.Play(StoryScript.OpeningScene, () => BeginNight(night), openingVoice, redden: false, showStore: true);
                 return;
             }
             BeginNight(gm.Run.current_night);
@@ -132,7 +142,9 @@ namespace Tindahan.Game
 
             pendingNight = nightNo;
             noteText.text = UiText.Get(K.NoteTitle, nightNo) + "\n\n" + UiText.Get(K.NoteFrom) + "\n" + note;
+            ShowNoteBackdrop();
             notePanel.SetActive(true);
+            Typewriter.Type(noteText, skipOnPress: true);
             Time.timeScale = 0f;   // nothing happens behind the note
         }
 
@@ -140,8 +152,40 @@ namespace Tindahan.Game
         public void OnNoteStartPressed()
         {
             notePanel.SetActive(false);
+            HideNoteBackdrop();
             Time.timeScale = 1f;
-            spawner.StartNight(pendingNight);
+
+            // Night 1, first time: Berto is walked through the store before anyone arrives.
+            if (nightGuide != null && !gm.IsEndless && pendingNight == 1 && !NightGuide.AlreadyDone)
+            {
+                int night = pendingNight;
+                nightGuide.Run(() => spawner.StartNight(night));
+            }
+            else spawner.StartNight(pendingNight);
+        }
+
+        // A full-screen blurred, darkened picture of the store, drawn just under the note.
+        private void ShowNoteBackdrop()
+        {
+            HideNoteBackdrop();
+            if (Camera.main == null) return;
+
+            blurred = ScreenFader.Blur(Camera.main);
+            noteBackdrop = new GameObject("NoteBackdrop", typeof(RectTransform), typeof(UnityEngine.UI.RawImage));
+            var rect = (RectTransform)noteBackdrop.transform;
+            var canvas = (RectTransform)notePanel.GetComponentInParent<Canvas>().rootCanvas.transform;
+            rect.SetParent(notePanel.transform.parent, false);
+            rect.SetSiblingIndex(notePanel.transform.GetSiblingIndex());
+            rect.sizeDelta = canvas.rect.size;
+            var image = noteBackdrop.GetComponent<UnityEngine.UI.RawImage>();
+            image.texture = blurred;
+            image.color = new Color(0.55f, 0.55f, 0.6f);   // darker, so the note stands out
+        }
+
+        private void HideNoteBackdrop()
+        {
+            if (noteBackdrop != null) Destroy(noteBackdrop);
+            if (blurred != null) { blurred.Release(); Destroy(blurred); }
         }
 
         // The night's rule notes (written as Lola Sari's notes), in the current language. Null if the night has none.
@@ -276,14 +320,21 @@ namespace Tindahan.Game
         /// <summary>Results panel button: next night, or (story) the last scene after the final night.</summary>
         public void OnNextPressed()
         {
-            resultsPanel.SetActive(false);
             if (!gm.IsEndless && gm.Run.current_night > gm.NightCount)
             {
-                // After the last night comes the reveal, and then the ending screen.
-                if (finalScene != null) finalScene.Play(StoryScript.FinalScene, ShowEnding);
+                resultsPanel.SetActive(false);
+                if (endingCinematic != null)
+                {
+                    // After the last night: the twist film, the credits, and back to the menu with Endless Night unlocked.
+                    gm.FinishRun();   // saves the run as won first, so quitting during the film still unlocks it
+                    endingCinematic.Play();
+                }
+                // Scene not rebuilt yet: the older version (the mother calls, then the ending screen).
+                else if (finalScene != null) finalScene.Play(StoryScript.FinalScene, ShowEnding, reveal: true);
                 else ShowEnding();
             }
-            else BeginNight(gm.Run.current_night);
+            // Fade to black, set up the next night in the dark, fade back in.
+            else fader.FadeThrough(() => BeginNight(gm.Run.current_night));
         }
 
         /// <summary>Game Over button: start a brand-new run of the same kind (story or Endless).</summary>
@@ -302,11 +353,46 @@ namespace Tindahan.Game
 
         public void OnResumePressed() => SetPaused(false);
 
+        /// <summary>The small on-screen pause button (phones have no Escape key).</summary>
+        public void OnPausePressed() => TogglePause();
+
+        // A Settings button on the pause screen, so the sound can be turned down without leaving the night.
+        private void AddSettingsToPause()
+        {
+            Transform text = pausePanel.transform.Find("Text");
+            if (text != null) ((RectTransform)text).anchorMin = new Vector2(0.05f, 0.42f);   // make room below the title
+
+            bool fil = Tindahan.Loc.UiText.CurrentLanguage == Tindahan.Loc.UiText.Filipino;
+            var go = new GameObject("Settings", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(pausePanel.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0.355f, 0.23f); rt.anchorMax = new Vector2(0.645f, 0.38f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+
+            // Looks like the other pause buttons.
+            Button model = pausePanel.GetComponentInChildren<Button>(true);
+            var image = go.GetComponent<Image>();
+            var modelImage = model.GetComponent<Image>();
+            image.sprite = modelImage.sprite; image.type = modelImage.type; image.color = modelImage.color;
+            var button = go.GetComponent<Button>();
+            button.colors = model.colors;
+            TMP_Text label = Instantiate(model.GetComponentInChildren<TMP_Text>(true), go.transform);
+            var translator = label.GetComponent<UnityEngine.Localization.Components.LocalizeStringEvent>();
+            if (translator != null) translator.enabled = false;
+            label.text = fil ? "Mga Setting" : "Settings";
+            button.onClick.AddListener(() => SettingsScreen.Open(null, canChangeLanguage: false));
+        }
+
         private void TogglePause()
         {
+            // Escape closes the settings page first (it handles the key itself).
+            if (OverlayScreen.BlocksInput) return;
+
             // No pausing on the result screens.
             if (resultsPanel.activeSelf || endingPanel.activeSelf || gameOverPanel.activeSelf) return;
-            if ((notePanel != null && notePanel.activeSelf) || (finalScene != null && finalScene.IsPlaying)) return;
+            if (NightGuide.IsOpen) return;
+            if ((notePanel != null && notePanel.activeSelf) || (finalScene != null && finalScene.IsPlaying)
+                || (endingCinematic != null && endingCinematic.IsPlaying)) return;
 
             // Escape closes the bestiary first, and only then the pause screen.
             if (bestiary != null && bestiary.IsOpen) { bestiary.Close(); return; }

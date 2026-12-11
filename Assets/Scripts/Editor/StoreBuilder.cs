@@ -13,7 +13,7 @@ namespace Tindahan.EditorTools
 {
     /// <summary>
     /// Builds the sari-sari store the player walks around in (called by NightSceneBuilder):
-    ///   - a long, narrow room (7 m wide, 3 m deep) with shelves along the back wall
+    ///   - a long, narrow room (7 m wide, 3 m deep) with shelves and furniture along the back wall (see StoreProps)
     ///   - the front wall with the wire grille window (Assets/Art/Props/Tindahan2d.png) and a counter under it
     ///   - snacks hanging on strings inside the grille, like a real tindahan
     ///   - the street outside, where customers stand
@@ -44,6 +44,7 @@ namespace Tindahan.EditorTools
         private const float WindowBottom = 1.075f;
         private const float WindowHeight = 3f * 377f / 662f;   // keeps the picture's proportions
 
+        public const string WallTexture = "Assets/Art/Textures/WoodenWallTexture.jpg";
         public const string GrilleTexture = "Assets/Art/Props/Tindahan2d.png";
         public const string ProductFolder = "Assets/Art/Products";
         public const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
@@ -67,11 +68,20 @@ namespace Tindahan.EditorTools
             Material street = ArtImport.MakeMaterial("Store_Street", new Color(0.12f, 0.12f, 0.13f));
             Material wire = ArtImport.MakeMaterial("Store_Wire", new Color(0.7f, 0.7f, 0.7f));
 
+            // The wooden wall picture. If it is missing, the plain colour above stays.
+            Texture2D planks = ArtImport.MakeQuadTexture(WallTexture, 1024);
+            if (planks != null)
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(WallTexture);
+                if (importer.wrapMode != TextureWrapMode.Repeat) { importer.wrapMode = TextureWrapMode.Repeat; importer.SaveAndReimport(); }
+                wall = ArtImport.MakeMaterial("Store_Wall", Color.white, planks);
+            }
+
             // --- shell. It casts no shadows: the moonlight outside must still reach the customer. ---
             float roomCenterZ = (Front + Back) / 2f;
             float roomDepth = Front - Back + 0.1f;
             Box("Floor", store, new Vector3(0f, -0.05f, roomCenterZ), new Vector3(HalfLength * 2f + 0.2f, 0.1f, roomDepth), floor);
-            Box("Ceiling", store, new Vector3(0f, Height + 0.05f, roomCenterZ), new Vector3(HalfLength * 2f + 0.2f, 0.1f, roomDepth), wall);
+            Box("Ceiling", store, new Vector3(0f, Height + 0.05f, roomCenterZ), new Vector3(HalfLength * 2f + 0.2f, 0.1f, roomDepth), wood);
             Box("BackWall", store, new Vector3(0f, Height / 2f, Back), new Vector3(HalfLength * 2f + 0.2f, Height, 0.1f), wall);
             Box("LeftWall", store, new Vector3(-HalfLength - 0.05f, Height / 2f, roomCenterZ), new Vector3(0.1f, Height, roomDepth), wall);
             Box("RightWall", store, new Vector3(HalfLength + 0.05f, Height / 2f, roomCenterZ), new Vector3(0.1f, Height, roomDepth), wall);
@@ -85,6 +95,10 @@ namespace Tindahan.EditorTools
             Box("FrontWall_Right", store, new Vector3(sideX, (WindowBottom + Height) / 2f, Front), new Vector3(sideWidth, Height - WindowBottom, 0.1f), wall);
             Box("FrontWall_Above", store, new Vector3(0f, (windowTop + Height) / 2f, Front), new Vector3(WindowHalfWidth * 2f, Height - windowTop, 0.1f), wall);
 
+            if (planks != null)
+                foreach (Transform piece in store)
+                    if (piece.name.Contains("Wall")) TileWall(piece);
+
             // --- the grille: the 2D picture on a see-through quad, seen from both sides ---
             // Cutout (not blended): the holes are thrown away completely so the street shows through clearly.
             // The wires in the picture are faint (alpha about 0.1-0.7), so the cutoff is low to keep them.
@@ -97,14 +111,23 @@ namespace Tindahan.EditorTools
             grilleCollider.size = new Vector3(1f, 1f, 0.05f);
 
             // --- counter under the window ---
-            Box("Counter", store, new Vector3(0f, WindowBottom / 2f, 0.42f), new Vector3(WindowHalfWidth * 2f, WindowBottom, 0.36f), wood, shadows: true);
-            Box("CounterTop", store, new Vector3(0f, WindowBottom + 0.02f, 0.42f), new Vector3(WindowHalfWidth * 2f + 0.1f, 0.04f, 0.42f), wood, shadows: true);
+            GameObject counter = Box("Counter", store, new Vector3(0f, WindowBottom / 2f, 0.42f), new Vector3(WindowHalfWidth * 2f, WindowBottom, 0.36f), wood, shadows: true);
+            GameObject top = Box("CounterTop", store, new Vector3(0f, WindowBottom + 0.02f, 0.42f), new Vector3(WindowHalfWidth * 2f + 0.1f, 0.04f, 0.42f), wood, shadows: true);
+            float counterTop = WindowBottom + 0.04f;
+            // The counter model replaces the look of the two boxes; they stay as invisible walls.
+            if (StoreProps.Stretched(store, "counter3d.glb", new Vector3(0f, 0f, 0.42f),
+                                     new Vector3(WindowHalfWidth * 2f + 0.1f, counterTop, 0.42f), quarterTurn: true))
+            {
+                counter.GetComponent<Renderer>().enabled = false;
+                top.GetComponent<Renderer>().enabled = false;
+            }
 
             HangProducts(store, wire, wood);
-            BuildShelves(store, wood);
+            StoreSky.Build(store, cam);            // night sky, moon and stars outside
+            StoreProps.Place(store, counterTop);   // shelves, furniture, counter items and the street outside
 
             // --- outside: the street the customers stand on ---
-            Box("Street", store, new Vector3(0f, -0.06f, 4f), new Vector3(14f, 0.1f, 6.6f), street, collider: false);
+            StoreGround.Build(store, street);   // apron, road, soil and the distant treeline
 
             // --- the bulb: a warm point light in the middle of the store (no shadows: cheap on phones) ---
             var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -135,6 +158,27 @@ namespace Tindahan.EditorTools
             return new Refs { Player = player, CounterSpot = counterSpot, SpawnPoint = spawnPoint };
         }
 
+        /// <summary>Metres of wall covered by one copy of the wall picture.</summary>
+        private const float WallTileSize = 1.4f;
+
+        // Gives a wall box its own copy of the cube mesh with texture coordinates measured in metres.
+        private static void TileWall(Transform wallPiece)
+        {
+            var filter = wallPiece.GetComponent<MeshFilter>();
+            Mesh mesh = Object.Instantiate(filter.sharedMesh);
+            Vector3[] vertices = mesh.vertices;
+            Vector3[] normals = mesh.normals;
+            var uv = new Vector2[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 p = wallPiece.TransformPoint(vertices[i]);   // world position, so pieces line up
+                float across = Mathf.Abs(normals[i].x) > 0.5f ? p.z : p.x;
+                uv[i] = new Vector2(across, p.y) / WallTileSize;
+            }
+            mesh.uv = uv;
+            filter.sharedMesh = mesh;
+        }
+
         private static FirstPersonController BuildPlayer(Camera cam, Transform counterSpot)
         {
             var playerGO = new GameObject("Player");
@@ -151,6 +195,7 @@ namespace Tindahan.EditorTools
             cam.transform.localPosition = new Vector3(0f, 1.5f, 0f);
             cam.transform.localRotation = Quaternion.Euler(2f, 0f, 0f);   // nearly level: eye to eye with the customer
             cam.nearClipPlane = 0.05f;   // the grille and products are close to the face
+            StoreProps.BuildTray(cam.transform);   // flashlight and mirror Berto can pick up
 
             var fpc = playerGO.AddComponent<FirstPersonController>();
             RegisterSceneBuilder.SetRef(fpc, "actions", LoadActions());
@@ -162,7 +207,10 @@ namespace Tindahan.EditorTools
         /// Product pictures that are bottles or cans. They stand on the counter instead of hanging.
         /// File names (without .png) in Assets/Art/Products. Add new bottles / cans here.
         /// </summary>
-        private static readonly string[] StandingProducts = { "PUKE", "YOUNG STUNNA" };
+        private static readonly string[] StandingProducts = { "PUKE" };
+
+        /// <summary>Pictures not shown in the store because a 3D model replaces them (see StoreProps.Place).</summary>
+        private static readonly string[] ReplacedBy3D = { "YOUNG STUNNA" };
 
         // A tilted string: its height at a given x.
         private struct HangString
@@ -212,6 +260,7 @@ namespace Tindahan.EditorTools
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 string name = System.IO.Path.GetFileNameWithoutExtension(path);
+                if (System.Array.IndexOf(ReplacedBy3D, name) >= 0) continue;
                 Texture2D tex = ArtImport.MakeQuadTexture(path, 256);
                 Material mat = ArtImport.MakeMaterial("Product_" + name.Replace(" ", ""), Color.white, tex, cutout: true, twoSided: true);
                 if (System.Array.IndexOf(StandingProducts, name) >= 0) standing.Add(mat); else hanging.Add(mat);
@@ -281,37 +330,6 @@ namespace Tindahan.EditorTools
             Box("Peg", parent, at, new Vector3(0.018f, 0.045f, 0.018f), mat, collider: false);
 
         private static float Range(System.Random rng, float min, float max) => min + (float)rng.NextDouble() * (max - min);
-
-        private static void BuildShelves(Transform store, Material wood)
-        {
-            var shelves = new GameObject("Shelves").transform;
-            shelves.SetParent(store, false);
-            const float depth = 0.4f;
-            float z = Back + 0.05f + depth / 2f;
-            float width = HalfLength * 2f - 0.4f;
-
-            foreach (float y in new[] { 0.45f, 1.05f, 1.65f })
-                Box("Shelf", shelves, new Vector3(0f, y, z), new Vector3(width, 0.04f, depth), wood, shadows: true);
-            for (float x = -width / 2f; x <= width / 2f + 0.01f; x += width / 4f)
-                Box("Upright", shelves, new Vector3(x, 1.0f, z), new Vector3(0.05f, 2f, depth), wood, shadows: true);
-
-            // Placeholder boxes of stock (cheap coloured cubes until real props exist).
-            Color[] colors = { new Color(0.8f, 0.2f, 0.2f), new Color(0.9f, 0.7f, 0.2f), new Color(0.2f, 0.5f, 0.8f), new Color(0.3f, 0.7f, 0.3f) };
-            Material[] mats = new Material[colors.Length];
-            for (int i = 0; i < colors.Length; i++) mats[i] = ArtImport.MakeMaterial("Stock_" + i, colors[i]);
-
-            var rng = new System.Random(7);   // fixed seed: the same shelves every build
-            foreach (float y in new[] { 0.47f, 1.07f, 1.67f })
-            {
-                for (float x = -width / 2f + 0.2f; x < width / 2f - 0.1f; x += 0.28f)
-                {
-                    if (rng.NextDouble() < 0.25) continue;   // gaps look lived-in
-                    float h = 0.15f + (float)rng.NextDouble() * 0.2f;
-                    Box("Stock", shelves, new Vector3(x, y + h / 2f, z), new Vector3(0.22f, h, 0.25f),
-                        mats[rng.Next(mats.Length)], collider: false);
-                }
-            }
-        }
 
         private static GameObject Box(string name, Transform parent, Vector3 center, Vector3 size, Material mat,
                                       bool collider = true, bool shadows = false)
@@ -406,11 +424,12 @@ namespace Tindahan.EditorTools
             // --- the mode button (Walk / Tend the counter), right side above the tool bar ---
             Button modeButton = RegisterSceneBuilder.NewButton("ModeButton", layer, "");
             var rt = (RectTransform)modeButton.transform;
-            rt.anchorMin = new Vector2(0.80f, 0.29f);
-            rt.anchorMax = new Vector2(0.98f, 0.37f);
+            rt.anchorMin = new Vector2(0.84f, 0.15f);
+            rt.anchorMax = new Vector2(0.99f, 0.23f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             TMP_Text modeLabel = modeButton.GetComponentInChildren<TMP_Text>();
             modeLabel.fontSize = 30;
+            ButtonStyle.Apply(modeButton);
 
             var modeGO = new GameObject("PlayerMode", typeof(PlayerModeController));
             var mode = modeGO.GetComponent<PlayerModeController>();

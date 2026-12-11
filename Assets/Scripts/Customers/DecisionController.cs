@@ -9,8 +9,8 @@ namespace Tindahan.Customers
 {
     /// <summary>
     /// The two decisions: Serve, or refuse ("Wala po"). It applies the outcome rules in NightState:
-    ///   serve a monster   -> lose a life and the creature attacks
-    ///   serve a human     -> the cash register sale starts; cash changes when it ends
+    ///   serve anyone      -> the cash register sale starts. When it ends: a human pays (cash changes);
+    ///                        a monster costs a life and attacks after the close-up
     ///   refuse a human    -> reputation - 1
     ///   refuse a monster  -> correct. Nights 1-2 the first refusal unlocks its bestiary entry.
     ///                        Night 3+: naming it right (Kilalanin) unlocks it and pays a bonus;
@@ -86,20 +86,12 @@ namespace Tindahan.Customers
         /// <summary>"Ibenta" button.</summary>
         public void Serve()
         {
+            if (Tindahan.Game.Tutorial.Intercept("serve", Serve)) return;   // first time on Night 1: explain first
             Customer c = spawner.Current;
             if (!CanDecide(c)) return;
 
-            if (c.IsMonster)
-            {
-                // Selling to a monster: it attacks right away, so there is no sale to make.
-                State.ServedMonster();
-                MonsterAttacked?.Invoke(c.Template.creature);
-                Finish(c, Decision.Served, null, true);
-                if (State.IsGameOver) EndGame();
-                return;
-            }
-
-            // A human: hand the order to the cash register.
+            // Human or monster, the sale goes through the cash register the same way, so serving a monster
+            // gives nothing away. Whether it was a monster is only revealed after the sale (OnSaleCompleted).
             c.State = CustomerState.AtRegister;
             atRegister = c;
             register.BeginSale(c.Order, c.Tendered);
@@ -108,6 +100,7 @@ namespace Tindahan.Customers
         /// <summary>"Wala po" button. Opens the naming panel when it is available, otherwise refuses at once.</summary>
         public void RequestRefuse()
         {
+            if (Tindahan.Game.Tutorial.Intercept("refuse", RequestRefuse)) return;
             Customer c = spawner.Current;
             if (!CanRefuse(c)) return;
 
@@ -127,6 +120,11 @@ namespace Tindahan.Customers
             c.IdentifiedCreature = guess;
             c.IdCorrect = IdentificationRules.Evaluate(c.Template, guess);
 
+            Reveal(c, () => ApplyRefusal(c));
+        }
+
+        private void ApplyRefusal(Customer c)
+        {
             RefusalOutcome outcome = RefusalRules.Resolve(c.Night, c.Template, c.CounterApplied, c.IdCorrect);
             switch (outcome)
             {
@@ -166,8 +164,58 @@ namespace Tindahan.Customers
             Customer c = atRegister;
             atRegister = null;
 
+            // The close-up starts once the register screen is closed. Then a human walks away, and a monster
+            // walks away and attacks (the jumpscare).
+            if (c.IsMonster)
+            {
+                // A monster's money is cursed: the store keeps none of it. The math is still recorded.
+                Reveal(c, () =>
+                {
+                    State.ServedMonster();
+                    MonsterAttacked?.Invoke(c.Template.creature);
+                    Finish(c, Decision.Served, sale, true);
+                    if (State.IsGameOver) EndGame(c);   // the game-over screen waits for the jumpscare to finish
+                    else Tindahan.Game.Tutorial.ShowWhenQuiet("lifelost");   // first time only: explain the lost heart
+                }, 0.35f);   // about one in three: no close-up first, straight to the jumpscare
+                return;
+            }
+
             State.AddSale(sale);
-            Finish(c, Decision.Served, sale);
+            Reveal(c, () => Finish(c, Decision.Served, sale));
+        }
+
+        // Plays the suspense close-up, then the outcome. While it plays the customer is "Revealing":
+        // patience stops and no button can act on them. In edit-mode tests the outcome happens at once.
+        // skipZoomChance: the chance (0 to 1) that the slow close-up is skipped and the outcome happens at once.
+        private void Reveal(Customer c, Action outcome, float skipZoomChance = 0f)
+        {
+            if (!Application.isPlaying) { outcome(); return; }
+
+            CustomerState before = c.State;
+            c.State = CustomerState.Revealing;
+            StartCoroutine(RevealRoutine(c, before, outcome, skipZoomChance));
+        }
+
+        private System.Collections.IEnumerator RevealRoutine(Customer c, CustomerState before, Action outcome, float skipZoomChance = 0f)
+        {
+            var registerUi = FindAnyObjectByType<CashRegisterUI>();
+            while (registerUi != null && registerUi.IsOpen) yield return null;
+
+            // Sometimes there is no slow build-up at all: the monster just jumps out (for variety).
+            if (skipZoomChance > 0f && UnityEngine.Random.value < skipZoomChance)
+            {
+                if (c == null) yield break;
+                c.State = before;
+                outcome();
+                yield break;
+            }
+
+            yield return SuspenseZoom.Play(c, () =>
+            {
+                if (c == null) return;   // the night was stopped
+                c.State = before;
+                outcome();
+            });
         }
 
         // The scared child ran off. No sale, no life lost, no reputation lost.
@@ -181,7 +229,7 @@ namespace Tindahan.Customers
                 State.MonsterAttack();
                 MonsterAttacked?.Invoke(c.Template.creature);
                 Finish(c, Decision.TimedOut, null, true);
-                if (State.IsGameOver) EndGame();
+                if (State.IsGameOver) EndGame(c);
                 return;
             }
 
@@ -192,7 +240,7 @@ namespace Tindahan.Customers
         // ---- helpers ----
 
         // A scared child cannot be served or refused: it runs off by itself.
-        private static bool CanDecide(Customer c) => c != null && c.State == CustomerState.Waiting && !c.IsScared;
+        private static bool CanDecide(Customer c) => c != null && c.State == CustomerState.Waiting;
 
         // A creature that is already refused and waiting for its counter cannot be refused again.
         private static bool CanRefuse(Customer c) => CanDecide(c) && !c.RefusalPending;
@@ -252,7 +300,23 @@ namespace Tindahan.Customers
             spawner.NotifyCustomerGone();
         }
 
-        private void EndGame()
+        // Ends the run. If a monster is still doing its jumpscare, wait until that and the screen shake are over,
+        // so the "game over" screen never covers the scare.
+        private void EndGame(Customer scaring = null)
+        {
+            if (!Application.isPlaying || scaring == null) { FinishEndGame(); return; }
+            StartCoroutine(EndGameAfterScare(scaring));
+        }
+
+        private System.Collections.IEnumerator EndGameAfterScare(Customer scaring)
+        {
+            while (scaring != null) yield return null;            // the monster is destroyed when its jumpscare ends
+            while (ScareEffects.IsPlaying) yield return null;     // and the red flash and shaking
+            yield return new WaitForSeconds(0.7f);                // a breath before the screen
+            FinishEndGame();
+        }
+
+        private void FinishEndGame()
         {
             spawner.StopNight();
             GameOver?.Invoke();

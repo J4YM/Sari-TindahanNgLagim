@@ -25,5 +25,9 @@ MonoBehaviour:
     isPrimary: 1
   - tell: {fileID: 11400000, guid: 167428efe6c1a5040b1e54a5c590e66d, type: 2}
     isPrimary: 0
+  model: {fileID: 4814140183114437194, guid: a0a444fd3911c404eaf2460d94185cc8, type: 3}
+  modelHeight: 1.8
+  modelFloatHeight: 0
+  jumpscareSound: {fileID: 0}
   attackAnim: {fileID: 0}
   bestiaryArt: {fileID: 0}

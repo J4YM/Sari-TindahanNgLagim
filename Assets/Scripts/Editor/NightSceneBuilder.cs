@@ -26,6 +26,7 @@ namespace Tindahan.EditorTools
             public DecisionController Decisions;
             public TMP_Text EndlessText;
             public Tindahan.Player.PlayerModeController PlayerMode;
+            public RectTransform ModeButton, Hearts, Status, Serve, Refuse, Shirt;   // for the Night 1 walkthrough
         }
 
         public static Refs Build(Camera cam, RectTransform root, ContentDatabase database, CashRegister register)
@@ -34,6 +35,9 @@ namespace Tindahan.EditorTools
             // created one, this scene's copy destroys itself at runtime, so the Game scene also works alone.
             var gmGO = new GameObject("GameManager", typeof(Tindahan.Game.GameManager));
             RegisterSceneBuilder.SetRef(gmGO.GetComponent<Tindahan.Game.GameManager>(), "database", database);
+
+            BuildSounds();
+            BuildTellMaterials();
 
             // --- 3D stage: the store, the grille window, the street outside, and the first-person player ---
             StoreBuilder.Refs store = StoreBuilder.BuildStore(cam);
@@ -89,36 +93,31 @@ namespace Tindahan.EditorTools
             RectTransform hud = RegisterSceneBuilder.NewRect("NightHud", root, 0, 0, 1, 1);
             var nightHud = hud.gameObject.AddComponent<NightHudView>();
 
-            TMP_Text status = Text("Status", hud, 34, 0.02f, 0.93f, 0.68f, 0.99f, TextAlignmentOptions.Left);
+            TMP_Text status = Text("Status", hud, 34, 0.20f, 0.93f, 0.68f, 0.99f, TextAlignmentOptions.Left);
+            RectTransform heartsRect = RegisterSceneBuilder.NewRect("Hearts", hud, 0.02f, 0.92f, 0.19f, 0.995f);
+            var heartsView = heartsRect.gameObject.AddComponent<HeartsView>();
             // Endless Night only: banished monsters out of the goal. Hidden in the story.
-            TMP_Text endlessProgress = Text("EndlessProgress", hud, 34, 0.68f, 0.93f, 0.98f, 0.99f, TextAlignmentOptions.Right);
+            TMP_Text endlessProgress = Text("EndlessProgress", hud, 34, 0.60f, 0.93f, 0.92f, 0.99f, TextAlignmentOptions.Right);
             endlessProgress.color = new Color(1f, 0.85f, 0.4f);
             endlessProgress.gameObject.SetActive(false);
             TMP_Text customer = Text("Customer", hud, 40, 0.02f, 0.80f, 0.55f, 0.92f, TextAlignmentOptions.Left);
-            TMP_Text supplies = Text("Supplies", hud, 30, 0.58f, 0.80f, 0.98f, 0.92f, TextAlignmentOptions.Right);
+            TMP_Text supplies = Text("Supplies", hud, 30, 0.58f, 0.80f, 0.905f, 0.92f, TextAlignmentOptions.Right);
             TMP_Text log = Text("Log", hud, 30, 0.02f, 0.30f, 0.48f, 0.79f, TextAlignmentOptions.TopLeft);
             TMP_Text end = Text("EndText", hud, 56, 0.1f, 0.4f, 0.9f, 0.7f, TextAlignmentOptions.Center);
             end.color = new Color(1f, 0.9f, 0.4f);
 
             // Tool buttons.
-            RectTransform toolBar = RegisterSceneBuilder.NewRect("ToolBar", hud, 0.02f, 0.14f, 0.98f, 0.27f);
-            var toolRow = toolBar.gameObject.AddComponent<HorizontalLayoutGroup>();
-            toolRow.spacing = 12; toolRow.childForceExpandWidth = true; toolRow.childControlWidth = true; toolRow.childControlHeight = true; toolRow.childForceExpandHeight = true;
-            AddButton(toolBar, K.ToolMirror, tools.UseMirror);
-            AddButton(toolBar, K.ToolFlashlight, tools.UseFlashlight);
-            AddButton(toolBar, K.ToolShadow, tools.UseShadow);
-            AddButton(toolBar, K.ToolGarlic, tools.UseGarlic);
-            AddButton(toolBar, K.ToolSalt, tools.UseSalt);
-            AddButton(toolBar, K.ToolMoney, tools.UseMoneyCheck);
-            AddButton(toolBar, K.ToolShirt, counters.UseInsideOutShirt);
-            AddButton(toolBar, K.ToolHint, hints.UseHint);
+            RectTransform toolBar = RegisterSceneBuilder.NewRect("ToolBar", hud, 0.885f, 0.03f, 0.99f, 0.13f);
+            var toolRow = toolBar.gameObject.AddComponent<VerticalLayoutGroup>();
+            toolRow.spacing = 8; toolRow.childForceExpandWidth = true; toolRow.childControlWidth = true; toolRow.childControlHeight = true; toolRow.childForceExpandHeight = true;
+            Button shirt = AddButton(toolBar, K.ToolShirt, counters.UseInsideOutShirt);   // a button, not a 3D item
 
             // Serve / refuse.
-            RectTransform decideBar = RegisterSceneBuilder.NewRect("DecideBar", hud, 0.02f, 0.02f, 0.98f, 0.12f);
+            RectTransform decideBar = RegisterSceneBuilder.NewRect("DecideBar", hud, 0.02f, 0.02f, 0.42f, 0.13f);
             var decideRow = decideBar.gameObject.AddComponent<HorizontalLayoutGroup>();
             decideRow.spacing = 30; decideRow.childForceExpandWidth = true; decideRow.childControlWidth = true; decideRow.childControlHeight = true; decideRow.childForceExpandHeight = true;
-            AddButton(decideBar, K.ActionServe, decisions.Serve);
-            AddButton(decideBar, K.ActionRefuse, decisions.RequestRefuse);
+            Button serve = AddButton(decideBar, K.ActionServe, decisions.Serve, ButtonKind.Serve, 44f);            // green paint
+            Button refuse = AddButton(decideBar, K.ActionRefuse, decisions.RequestRefuse, ButtonKind.Refuse, 44f);   // red paint
 
             BuildIdentifyPanel(hud, database, decisions);
 
@@ -128,6 +127,7 @@ namespace Tindahan.EditorTools
             RegisterSceneBuilder.SetRef(nightHud, "hints", hints);
             RegisterSceneBuilder.SetRef(nightHud, "counters", counters);
             RegisterSceneBuilder.SetRef(nightHud, "statusText", status);
+            RegisterSceneBuilder.SetRef(nightHud, "hearts", heartsView);
             RegisterSceneBuilder.SetRef(nightHud, "customerText", customer);
             RegisterSceneBuilder.SetRef(nightHud, "suppliesText", supplies);
             RegisterSceneBuilder.SetRef(nightHud, "logText", log);
@@ -136,7 +136,45 @@ namespace Tindahan.EditorTools
             // Walking around the store: prompt, Walk / Tend-the-counter button, phone joystick.
             Tindahan.Player.PlayerModeController playerMode = StoreBuilder.BuildPlayerHud(root, store, hud, spawner, decisions);
 
-            return new Refs { Spawner = spawner, Tools = tools, Save = save, Decisions = decisions, EndlessText = endlessProgress, PlayerMode = playerMode };
+            // Pick-up tools (flashlight, mirror): click them on the tray, click again to use.
+            var hand = new GameObject("ToolHand", typeof(ToolHand)).GetComponent<ToolHand>();
+            RegisterSceneBuilder.SetRef(hand, "tools", tools);
+            RegisterSceneBuilder.SetRef(hand, "spawner", spawner);
+            RegisterSceneBuilder.SetRef(hand, "playerMode", playerMode);
+            RegisterSceneBuilder.SetRef(hand, "counters", counters);
+
+            return new Refs { Spawner = spawner, Tools = tools, Save = save, Decisions = decisions, EndlessText = endlessProgress, PlayerMode = playerMode,
+                              ModeButton = (RectTransform)root.Find("PlayerHud/ModeButton"),
+                              Hearts = heartsRect, Status = status.rectTransform, Serve = (RectTransform)serve.transform,
+                              Refuse = (RectTransform)refuse.transform, Shirt = (RectTransform)shirt.transform };
+        }
+
+        // The night's ambience, footsteps and the dog (see GameSounds).
+        // The cigar smoke puff material must live in a Resources folder so the game can load it by name.
+        private static void BuildTellMaterials()
+        {
+            Material smoke = ArtImport.MakeMaterial("Smoke_Puff", new Color(0.8f, 0.8f, 0.8f, 0.5f), transparent: true);
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+            const string target = "Assets/Resources/SmokePuff.mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(target) == null)
+                AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(smoke), target);
+        }
+
+        private static void BuildSounds()
+        {
+            var sounds = new GameObject("GameSounds").AddComponent<Tindahan.Game.GameSounds>();
+            foreach ((string field, string file) in new[]
+            {
+                ("wind", "soundreality-wind-blowing-457954"), ("music", "leberch-horror-music-box-375927"),
+                ("walk", "walk-sound-effect"), ("run", "run-sound-effect"), ("dogBark", "dog-bark-sound-effect"),
+                ("lifeScream", "scream-woman"), ("revealScream", "scream-scary"),
+                ("growl", "beast-growl"), ("flashlightClick", "flashlight-click"), ("saltShake", "salt-shake")
+            })
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/" + file + ".mp3");
+                if (clip == null) Debug.LogWarning("Sound not found: Assets/Audio/" + file + ".mp3");
+                RegisterSceneBuilder.SetRef(sounds, field, clip);
+            }
         }
 
         /// <summary>
@@ -146,6 +184,30 @@ namespace Tindahan.EditorTools
         {
             RectTransform host = RegisterSceneBuilder.NewRect("GameFlow", root, 0, 0, 1, 1);
             var flow = host.gameObject.AddComponent<Tindahan.Game.GameFlowController>();
+
+            // A small pause button in the top-right corner, for phones (the Android back button also pauses).
+            Button pauseBtn = RegisterSceneBuilder.NewButton("PauseButton", host, "II");
+            var prt = (RectTransform)pauseBtn.transform;
+            prt.anchorMin = new Vector2(0.93f, 0.915f); prt.anchorMax = new Vector2(0.99f, 0.99f);
+            prt.offsetMin = prt.offsetMax = Vector2.zero;
+            ButtonStyle.Apply(pauseBtn);
+            pauseBtn.GetComponentInChildren<TMP_Text>().fontSize = 40;
+            UnityEventTools.AddPersistentListener(pauseBtn.onClick, flow.OnPausePressed);
+
+            // Lola Sari's journal: its own button right under pause, with a little red book, so it is not missed.
+            Button journalBtn = RegisterSceneBuilder.NewButton("JournalButton", host, "Journal");
+            var jrt = (RectTransform)journalBtn.transform;
+            jrt.anchorMin = new Vector2(0.915f, 0.76f); jrt.anchorMax = new Vector2(0.995f, 0.905f);
+            jrt.offsetMin = jrt.offsetMax = Vector2.zero;
+            ButtonStyle.Apply(journalBtn);
+            TMP_Text journalLabel = journalBtn.GetComponentInChildren<TMP_Text>();
+            journalLabel.fontSize = 28;
+            journalLabel.rectTransform.anchorMin = new Vector2(0f, 0.04f); journalLabel.rectTransform.anchorMax = new Vector2(1f, 0.32f);
+            journalLabel.rectTransform.offsetMin = journalLabel.rectTransform.offsetMax = Vector2.zero;
+            RectTransform book = RegisterSceneBuilder.NewRect("Book", jrt, 0.2f, 0.32f, 0.8f, 0.94f);
+            book.gameObject.AddComponent<Image>();
+            var icon = book.gameObject.AddComponent<Tindahan.Game.JournalIcon>();
+            RegisterSceneBuilder.SetRef(icon, "pulse", jrt);
 
             // Results after each night.
             RectTransform results = FlowPanel("ResultsPanel", host, out TMP_Text resultsText, 38);
@@ -172,6 +234,20 @@ namespace Tindahan.EditorTools
             Tindahan.Bestiary.BestiaryScreen bestiary = BestiaryUiBuilder.Build(root);
             UnityEventTools.AddPersistentListener(bestiaryButton.onClick, bestiary.Open);
             RegisterSceneBuilder.SetRef(flow, "bestiary", bestiary);
+            UnityEventTools.AddPersistentListener(journalBtn.onClick, bestiary.Open);
+
+            // The Night 1 walkthrough points at these.
+            var guide = host.gameObject.AddComponent<Tindahan.Game.NightGuide>();
+            RegisterSceneBuilder.SetRef(guide, "playerMode", refs.PlayerMode);
+            RegisterSceneBuilder.SetRef(guide, "modeButton", refs.ModeButton);
+            RegisterSceneBuilder.SetRef(guide, "hearts", refs.Hearts);
+            RegisterSceneBuilder.SetRef(guide, "statusText", refs.Status);
+            RegisterSceneBuilder.SetRef(guide, "serveButton", refs.Serve);
+            RegisterSceneBuilder.SetRef(guide, "refuseButton", refs.Refuse);
+            RegisterSceneBuilder.SetRef(guide, "shirtButton", refs.Shirt);
+            RegisterSceneBuilder.SetRef(guide, "pauseButton", prt);
+            RegisterSceneBuilder.SetRef(guide, "journalButton", jrt);
+            RegisterSceneBuilder.SetRef(flow, "nightGuide", guide);
 
             // Lola Sari's note, shown before each night (also drawn above everything below it).
             RectTransform note = FlowPanel("NotePanel", host, out TMP_Text noteText, 44);
@@ -180,6 +256,12 @@ namespace Tindahan.EditorTools
             // The last scene, after the final night: a full-screen panel that you tap through.
             var finalScene = BuildFinalScene(host);
             RegisterSceneBuilder.SetRef(flow, "finalScene", finalScene);
+
+            // The twist film: Berto becomes the Bakunawa, then the credits. It builds its own screen and stage in code.
+            var cinematic = finalScene.gameObject.AddComponent<Tindahan.Game.EndingCinematic>();
+            RegisterSceneBuilder.SetRef(cinematic, "bertoModel", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Characters/Berto3d.glb"));
+            RegisterSceneBuilder.SetRef(cinematic, "bakunawaModel", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/FolkloreCharacters/bakunawa3d.glb"));
+            RegisterSceneBuilder.SetRef(flow, "endingCinematic", cinematic);
             RegisterSceneBuilder.SetRef(flow, "notePanel", note.gameObject);
             RegisterSceneBuilder.SetRef(flow, "noteText", noteText);
             note.gameObject.SetActive(false);
@@ -216,6 +298,12 @@ namespace Tindahan.EditorTools
             tap.transition = Selectable.Transition.None;
             UnityEventTools.AddPersistentListener(tap.onClick, controller.Advance);
 
+            // The Bakunawa is drawn here in the last scene (right half, behind the words).
+            RectTransform reveal = RegisterSceneBuilder.NewRect("Reveal", panel, 0.45f, 0f, 1f, 1f);
+            var revealImage = reveal.gameObject.AddComponent<RawImage>();
+            revealImage.raycastTarget = false;
+            reveal.gameObject.SetActive(false);
+
             TMP_Text speaker = Text("Speaker", panel, 54, 0.12f, 0.50f, 0.88f, 0.60f, TextAlignmentOptions.Left);
             speaker.color = new Color(1f, 0.55f, 0.5f);
             TMP_Text line = Text("Line", panel, 60, 0.12f, 0.30f, 0.88f, 0.50f, TextAlignmentOptions.TopLeft);
@@ -228,6 +316,10 @@ namespace Tindahan.EditorTools
             RegisterSceneBuilder.SetRef(controller, "voiceSource", voice);
             RegisterSceneBuilder.SetRef(controller, "speakerText", speaker);
             RegisterSceneBuilder.SetRef(controller, "lineText", line);
+            RegisterSceneBuilder.SetRef(controller, "revealImage", revealImage);
+            var bakunawa = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/FolkloreCharacters/bakunawa3d.glb");
+            if (bakunawa == null) Debug.LogWarning("Bakunawa model not found: the last scene shows words only.");
+            RegisterSceneBuilder.SetRef(controller, "revealModel", bakunawa);
 
             panel.gameObject.SetActive(false);
             return controller;
@@ -299,13 +391,15 @@ namespace Tindahan.EditorTools
             return t;
         }
 
-        private static void AddButton(Transform parent, string label, UnityEngine.Events.UnityAction action)
+        private static Button AddButton(Transform parent, string label, UnityEngine.Events.UnityAction action, ButtonKind kind = ButtonKind.Wood, float size = 30f)
         {
             Button b = RegisterSceneBuilder.NewButton(label.Replace("\n", " "), parent, label);
+            ButtonStyle.Apply(b, kind);   // painted-sign look
             // The default label size (44) is too big for two-line tool names.
-            b.GetComponentInChildren<TMP_Text>().fontSize = 30;
+            b.GetComponentInChildren<TMP_Text>().fontSize = size;
             LocBind.Bind(b, label);   // label is a text key; the button follows the language
             if (action != null) UnityEventTools.AddPersistentListener(b.onClick, action);
+            return b;
         }
     }
 }

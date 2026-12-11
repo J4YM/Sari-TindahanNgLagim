@@ -16,7 +16,7 @@ MonoBehaviour:
   category: {fileID: 11400000, guid: ea99f37c9a966ec4dac49be29e226473, type: 2}
   productName: Crackers
   localName: Skyflake-style
-  priceCentavos: 750
+  priceCentavos: 800
   depositCentavos: 0
   isTingi: 1
   unitLabel: pack

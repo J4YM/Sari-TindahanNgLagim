@@ -39,8 +39,8 @@ namespace Tindahan.Data
         [Min(1)] public int nightNo = 1;
         [Tooltip("In-game clock, 24h, e.g. 22 for 10 PM.")]
         public float startHour = 22f;
-        [Tooltip("In-game clock, 24h, e.g. 28 for 4 AM (past midnight adds 24).")]
-        public float endHour = 28f;
+        [Tooltip("In-game clock, 24h, e.g. 29 for 5 AM (past midnight adds 24).")]
+        public float endHour = 29f;
 
         [Header("Difficulty")]
         [Min(1)] public int customerCount = 8;
