@@ -1,2 +1,0 @@
-E:\UNITY\PROJECTS\SARI\TindahanNgLagim\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\CMakeLists.txt
-E:\UNITY\PROJECTS\SARI\TindahanNgLagim\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\GameActivity\CMakeLists.txt

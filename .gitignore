@@ -38,3 +38,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Temporary Android build files made by Unity
+/.utmp/
