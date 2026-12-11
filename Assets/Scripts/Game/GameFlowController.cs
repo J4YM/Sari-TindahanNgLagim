@@ -136,7 +136,7 @@ namespace Tindahan.Game
             string note = FindNote(nightNo);
             if (note == null || notePanel == null)
             {
-                spawner.StartNight(nightNo);
+                BeginCustomers(nightNo);
                 return;
             }
 
@@ -155,13 +155,15 @@ namespace Tindahan.Game
             HideNoteBackdrop();
             Time.timeScale = 1f;
 
-            // Night 1, first time: Berto is walked through the store before anyone arrives.
-            if (nightGuide != null && !gm.IsEndless && pendingNight == 1 && !NightGuide.AlreadyDone)
-            {
-                int night = pendingNight;
-                nightGuide.Run(() => spawner.StartNight(night));
-            }
-            else spawner.StartNight(pendingNight);
+            BeginCustomers(pendingNight);
+        }
+
+        // Night 1, first time: Berto is walked through the store before anyone arrives.
+        private void BeginCustomers(int nightNo)
+        {
+            if (nightGuide != null && !gm.IsEndless && nightNo == 1 && !NightGuide.AlreadyDone)
+                nightGuide.Run(() => spawner.StartNight(nightNo));
+            else spawner.StartNight(nightNo);
         }
 
         // A full-screen blurred, darkened picture of the store, drawn just under the note.

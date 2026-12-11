@@ -317,7 +317,7 @@ MonoBehaviour:
       m_Items:
       - rid: 6235838448500211900
   - m_Id: 6571970615
-    m_Localized: 'Paid: {0}'
+    m_Localized: Paid
     m_Metadata:
       m_Items:
       - rid: 6235838448500211900

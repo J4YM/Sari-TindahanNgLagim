@@ -40,8 +40,8 @@ namespace Tindahan.Register
             if (promptText == null) return;
             switch (phase)
             {
-                case RegisterPhase.EnteringTotal: promptText.text = UiText.Get(K.RegPromptTotal); break;
-                case RegisterPhase.MakingChange: promptText.text = UiText.Get(K.RegPromptChange); break;
+                case RegisterPhase.EnteringTotal: promptText.text = "1. " + UiText.Get(K.RegPromptTotal); break;
+                case RegisterPhase.MakingChange: promptText.text = "2. " + UiText.Get(K.RegPromptChange); break;
                 default: promptText.text = ""; break;
             }
         }

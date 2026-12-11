@@ -29,6 +29,17 @@ namespace Tindahan.Register
         private TMP_Text tenderedText;
         [SerializeField] private TMP_Text feedbackText;
 
+        [Header("The receipt's math: Kabuuan, Bayad, Sukli")]
+        [SerializeField] private TMP_Text totalCaption;
+        [SerializeField] private TMP_Text paidCaption;
+        [SerializeField] private TMP_Text changeCaption;
+        [SerializeField, Tooltip("The total the player typed.")] private TMP_Text totalText;
+        [SerializeField, Tooltip("The change the player typed.")] private TMP_Text changeText;
+        [SerializeField, Tooltip("Marker behind the row being answered in step 1.")] private GameObject totalHighlight;
+        [SerializeField, Tooltip("Marker behind the row being answered in step 2.")] private GameObject changeHighlight;
+
+        private const string Unanswered = "?";
+
         [Header("Pictures of the money (optional)")]
         [SerializeField, Tooltip("The coins and bills the customer paid with.")] private MoneyRowView tenderedMoney;
         [SerializeField, Tooltip("The correct change, shown after the sale.")] private MoneyRowView changeMoney;
@@ -42,12 +53,14 @@ namespace Tindahan.Register
         private void OnEnable()
         {
             register.SaleStarted += OnSaleStarted;
+            register.PhaseChanged += OnPhaseChanged;
             register.SaleCompleted += OnSaleCompleted;
         }
 
         private void OnDisable()
         {
             register.SaleStarted -= OnSaleStarted;
+            register.PhaseChanged -= OnPhaseChanged;
             register.SaleCompleted -= OnSaleCompleted;
         }
 
@@ -57,8 +70,11 @@ namespace Tindahan.Register
             feedbackPanel.SetActive(false);
 
             // The customer drops their money on the counter right away.
-            if (tenderedText != null)
-                tenderedText.text = UiText.Get(K.RegPaid, Money.Format(register.Current.Tendered.TotalCentavos));
+            if (totalCaption != null) totalCaption.text = UiText.Get(K.RegPromptTotal);
+            if (paidCaption != null) paidCaption.text = UiText.Get(K.RegPaid);
+            if (changeCaption != null) changeCaption.text = UiText.Get(K.RegPromptChange);
+            if (tenderedText != null) tenderedText.text = Money.Format(register.Current.Tendered.TotalCentavos);
+            if (changeText != null) changeText.text = Unanswered;
 
             if (tenderedMoney != null) tenderedMoney.Show(register.Current.Tendered);
             Tindahan.Game.Tutorial.ShowNow("register");   // the first sale ever explains the register
@@ -69,8 +85,18 @@ namespace Tindahan.Register
                 Instantiate(itemPrefab, itemContainer).Setup(line);
         }
 
+        // Writes the player's own total on the receipt and moves the marker to the row being answered.
+        private void OnPhaseChanged(RegisterPhase phase)
+        {
+            if (totalText != null)
+                totalText.text = phase == RegisterPhase.EnteringTotal ? Unanswered : Money.Format(register.Current.TotalEntered);
+            if (totalHighlight != null) totalHighlight.SetActive(phase == RegisterPhase.EnteringTotal);
+            if (changeHighlight != null) changeHighlight.SetActive(phase == RegisterPhase.MakingChange);
+        }
+
         private void OnSaleCompleted(SaleResult result)
         {
+            if (changeText != null) changeText.text = Money.Format(result.ChangeGiven);
             string message = result.GetFeedback();
             feedbackText.text = message;
             feedbackText.color = result.TotalCorrect && result.ChangeCorrect ? correctColor : wrongColor;

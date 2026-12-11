@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using Tindahan.Loc;
 using UnityEngine;
@@ -42,6 +43,10 @@ namespace Tindahan.Game
         private RevealStage stage;          // only while the Bakunawa scene plays
         private float revealShown;          // eases toward the target, so it rises smoothly
         private OpeningMontage montage;     // moving pictures of the store behind the opening
+        private bool fadingIn;              // the screen is still coming up from black
+
+        private const float BlackSeconds = 0.8f;    // the opening starts on a black screen...
+        private const float FadeInSeconds = 3f;     // ...which slowly clears before anyone speaks
 
         /// <summary>
         /// Starts a scene. onFinished runs after the last line.
@@ -64,14 +69,43 @@ namespace Tindahan.Game
             this.redden = redden;
             index = 0;
             panel.SetActive(true);
-            if (showStore) montage = OpeningMontage.Play(background);
+            if (showStore)
+            {
+                montage = OpeningMontage.Play(background);
+                StartCoroutine(FadeInThenSpeak());
+            }
+            else ShowLine();
+        }
+
+        // A black sheet over everything that slowly clears; the first line appears when it is gone.
+        private IEnumerator FadeInThenSpeak()
+        {
+            fadingIn = true;
+            speakerText.text = lineText.text = "";
+            typing = null;
+
+            var sheet = new GameObject("FadeFromBlack", typeof(RectTransform), typeof(Image));
+            var rect = (RectTransform)sheet.transform;
+            rect.SetParent(panel.transform, false);
+            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var black = sheet.GetComponent<Image>();
+
+            for (float t = 0f; t < BlackSeconds + FadeInSeconds; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))   // a loading hitch must not skip the fade
+            {
+                float k = Mathf.Clamp01((t - BlackSeconds) / FadeInSeconds);
+                black.color = new Color(0f, 0f, 0f, 1f - Mathf.SmoothStep(0f, 1f, k));
+                yield return null;
+            }
+            Destroy(sheet);
+            fadingIn = false;
             ShowLine();
         }
 
         /// <summary>Next line (the panel's button, Space and Enter all call this).</summary>
         public void Advance()
         {
-            if (!IsPlaying) return;
+            if (!IsPlaying || fadingIn) return;
 
             // The first tap while a line is still typing just shows the whole line.
             if (typing != null && typing.IsTyping) { typing.Finish(); return; }

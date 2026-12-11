@@ -12,6 +12,9 @@ namespace Tindahan.Customers
     /// </summary>
     public static class CustomerFactory
     {
+        // How much taller a tall Kapre looks. Much more than this and the face rises out of the window's opening.
+        private const float TallKapreScale = 1.18f;
+
         /// <summary>Returns null (and logs why) if the template is unfair or no order can be made.</summary>
         public static Customer Create(CustomerTemplateSO template, NightSO night, ContentDatabase db,
                                       ICollection<TellSO> taught, System.Random rng, Vector3 position,
@@ -32,6 +35,10 @@ namespace Tindahan.Customers
             MoneyTray tendered = OrderGenerator.BuildPayment(order.TotalDue, template, db.denominations, rng);
 
             GameObject body = CreateBody(template);
+            // A Kapre cannot always hide its size: half the time its human disguise stands noticeably tall.
+            // (Before the tells are added, so the smoke starts at the taller head.)
+            if (template.IsMonster && template.creature.name.Contains("Kapre") && rng.Next(2) == 0)
+                body.transform.localScale *= TallKapreScale;
             body.transform.position = position;
             // Face the grille window. The spawn point says which way that is; without one, face the camera.
             if (facing.HasValue) body.transform.rotation = facing.Value;

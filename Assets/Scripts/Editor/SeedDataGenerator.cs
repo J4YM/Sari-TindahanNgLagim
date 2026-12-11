@@ -170,6 +170,11 @@ namespace Tindahan.EditorTools
             AddTell("CigarSmoke", TellType.Smell, "Heavy cigar smoke smell.", 2, DetectTool.None);
             AddTell("GlowingEyes", TellType.Visual, "Eyes glow in the flashlight beam.", 3, DetectTool.Flashlight);
             AddTell("BabyCry", TellType.Audio, "Its voice turns into a baby's cry.", 2, DetectTool.None);
+            if (tells["BabyCry"].audioClip == null)
+            {
+                tells["BabyCry"].audioClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/babycry.mp3");
+                Save(tells["BabyCry"]);
+            }
             AddTell("NoShadow", TellType.Visual, "Casts no shadow under the bulb.", 3, DetectTool.Shadow);
             AddTell("OldCentavo", TellType.Payment, "Pays with an old centavo coin.", 3, DetectTool.MoneyCheck);
             AddTell("KnowsName", TellType.Dialogue, "Knows your name.", 2, DetectTool.None);

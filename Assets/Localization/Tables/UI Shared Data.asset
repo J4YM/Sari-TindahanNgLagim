@@ -953,8 +953,7 @@ MonoBehaviour:
     - rid: 6235838448500211860
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Top of the register: the money the customer handed over.
-          {0} = amount.'
+        m_CommentText: 'Receipt row: the money the customer handed over.'
     - rid: 6235838448500211861
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

@@ -117,31 +117,28 @@ namespace Tindahan.EditorTools
             Color ink = new Color(0.16f, 0.12f, 0.09f);
             Color cream = new Color(1f, 0.94f, 0.78f);
 
-            // --- the customer's bayad across the top: the amount, and the real coins and bills they put down ---
-            RectTransform bayad = NewPanel("BayadStrip", regParent, 0.03f, 0.83f, 0.97f, 0.98f);
-            WoodLook(bayad, new Color(0.45f, 0.4f, 0.37f, 1f));
-            TMP_Text tendered = NewText("TenderedText", bayad, "", 52, 0.02f, 0.05f, 0.30f, 0.95f);
-            tendered.color = new Color(1f, 0.85f, 0.4f);
-            tendered.fontStyle = FontStyles.Bold;
-            tendered.alignment = TextAlignmentOptions.MidlineLeft;
-            RectTransform tenderedMoneyRect = NewRect("TenderedMoney", bayad, 0.32f, 0.04f, 0.985f, 0.96f);
-            var tenderedMoney = tenderedMoneyRect.gameObject.AddComponent<MoneyRowView>();
-
-            // --- the order, written on a paper receipt (left) ---
-            RectTransform receipt = NewPanel("Receipt", regParent, 0.03f, 0.06f, 0.40f, 0.80f);
+            // --- one paper receipt (left) that reads top to bottom like the math: items, Kabuuan, Bayad, Sukli ---
+            RectTransform receipt = NewPanel("Receipt", regParent, 0.03f, 0.04f, 0.46f, 0.96f);
             receipt.GetComponent<Image>().color = new Color(0.93f, 0.89f, 0.76f, 1f);   // old paper
-            TMP_Text receiptTitle = NewText("ReceiptTitle", receipt, "ORDER", 46, 0.05f, 0.90f, 0.95f, 0.99f);
+            TMP_Text receiptTitle = NewText("ReceiptTitle", receipt, "ORDER", 46, 0.05f, 0.915f, 0.95f, 0.99f);
             receiptTitle.color = ink; receiptTitle.fontStyle = FontStyles.Bold;
-            RectTransform line = NewRect("TitleLine", receipt, 0.06f, 0.895f, 0.94f, 0.90f);
-            line.gameObject.AddComponent<Image>().color = new Color(ink.r, ink.g, ink.b, 0.6f);
-            RectTransform items = NewRect("Items", receipt, 0.04f, 0.03f, 0.96f, 0.88f);
+            InkLine("TitleLine", receipt, 0.91f, ink);
+            RectTransform items = NewRect("Items", receipt, 0.04f, 0.495f, 0.96f, 0.908f);
             var itemLayout = items.gameObject.AddComponent<VerticalLayoutGroup>();
             itemLayout.spacing = 6; itemLayout.padding = new RectOffset(8, 8, 8, 8);
             itemLayout.childControlHeight = true; itemLayout.childControlWidth = true;
             itemLayout.childForceExpandHeight = false;
+            InkLine("SumLine", receipt, 0.49f, ink);
+
+            SumRow total = NewSumRow("TotalRow", receipt, 0.405f, 0.48f, ink);
+            SumRow paid = NewSumRow("PaidRow", receipt, 0.32f, 0.395f, ink);
+            // The real coins and bills the customer put down, right under "Bayad".
+            RectTransform tenderedMoneyRect = NewRect("TenderedMoney", receipt, 0.05f, 0.155f, 0.95f, 0.315f);
+            var tenderedMoney = tenderedMoneyRect.gameObject.AddComponent<MoneyRowView>();
+            SumRow change = NewSumRow("ChangeRow", receipt, 0.05f, 0.14f, ink);
 
             // --- the one keypad (right), built like a calculator ---
-            RectTransform keypadPanel = NewPanel("KeypadPanel", regParent, 0.44f, 0.06f, 0.97f, 0.80f);
+            RectTransform keypadPanel = NewPanel("KeypadPanel", regParent, 0.475f, 0.04f, 0.905f, 0.96f);
             WoodLook(keypadPanel, new Color(0.5f, 0.46f, 0.44f, 1f));
             var keypad = keypadPanel.gameObject.AddComponent<KeypadUI>();
             TMP_Text prompt = NewText("PromptText", keypadPanel, "", 48, 0.05f, 0.905f, 0.95f, 0.99f);
@@ -157,9 +154,9 @@ namespace Tindahan.EditorTools
             SetRef(keypad, "display", display);
             SetRef(keypad, "promptText", prompt);
 
-            RectTransform grid = NewRect("Keys", keypadPanel, 0.05f, 0.03f, 0.95f, 0.73f);
+            RectTransform grid = NewRect("Keys", keypadPanel, 0.04f, 0.03f, 0.96f, 0.73f);
             var gridLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
-            gridLayout.cellSize = new Vector2(250, 105);
+            gridLayout.cellSize = new Vector2(240, 125);
             gridLayout.spacing = new Vector2(12, 10);
             gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             gridLayout.constraintCount = 3;
@@ -208,7 +205,14 @@ namespace Tindahan.EditorTools
             SetRef(ui, "feedbackPanel", feedback.gameObject);
             SetRef(ui, "itemContainer", items);
             SetRef(ui, "itemPrefab", itemPrefab);
-            SetRef(ui, "tenderedText", tendered);
+            SetRef(ui, "tenderedText", paid.Value);
+            SetRef(ui, "paidCaption", paid.Caption);
+            SetRef(ui, "totalCaption", total.Caption);
+            SetRef(ui, "totalText", total.Value);
+            SetRef(ui, "totalHighlight", total.Highlight);
+            SetRef(ui, "changeCaption", change.Caption);
+            SetRef(ui, "changeText", change.Value);
+            SetRef(ui, "changeHighlight", change.Highlight);
             SetRef(ui, "tenderedMoney", tenderedMoney);
             SetRef(ui, "changeMoney", changeMoney);
             SetRef(ui, "changeLabel", changeLabel);
@@ -243,16 +247,62 @@ namespace Tindahan.EditorTools
             var go = new GameObject("OrderItem", typeof(RectTransform), typeof(Image),
                                     typeof(LayoutElement), typeof(OrderItemView));
             go.GetComponent<Image>().color = new Color(0.16f, 0.12f, 0.09f, 0.07f);   // a faint stripe on the paper
-            go.GetComponent<LayoutElement>().preferredHeight = 130;
-            TMP_Text label = NewText("Label", (RectTransform)go.transform, "", 30, 0.03f, 0.03f, 0.97f, 0.97f);
-            label.alignment = TextAlignmentOptions.Left;
-            label.color = new Color(0.16f, 0.12f, 0.09f);   // ink on paper
-            label.raycastTarget = false;
-            SetRef(go.GetComponent<OrderItemView>(), "label", label);
+            TMP_Text label = NewText("Label", (RectTransform)go.transform, "", 36, 0.03f, 0.03f, 0.58f, 0.97f);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            TMP_Text price = NewText("Price", (RectTransform)go.transform, "", 30, 0.58f, 0.03f, 0.97f, 0.97f);
+            price.alignment = TextAlignmentOptions.MidlineRight;
+            foreach (TMP_Text text in new[] { label, price })
+            {
+                text.color = new Color(0.16f, 0.12f, 0.09f);   // ink on paper
+                text.raycastTarget = false;
+                text.enableAutoSizing = true;   // long product names shrink instead of spilling over
+                text.fontSizeMin = 22; text.fontSizeMax = text.fontSize;
+            }
+
+            var view = go.GetComponent<OrderItemView>();
+            SetRef(view, "label", label);
+            SetRef(view, "priceLabel", price);
+            SetRef(view, "layout", go.GetComponent<LayoutElement>());
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(go, ItemPrefabPath);
             Object.DestroyImmediate(go);
             return saved.GetComponent<OrderItemView>();
+        }
+
+        // ------------------------------------------------------------ the receipt's math rows
+
+        private struct SumRow
+        {
+            public TMP_Text Caption, Value;
+            public GameObject Highlight;
+        }
+
+        // "Kabuuan ........ ₱43", with a yellow marker behind it that is shown while it is being answered.
+        private static SumRow NewSumRow(string name, RectTransform parent, float yMin, float yMax, Color ink)
+        {
+            RectTransform row = NewRect(name, parent, 0.04f, yMin, 0.96f, yMax);
+            RectTransform marker = NewRect("Highlight", row, 0, 0, 1, 1);
+            Image image = marker.gameObject.AddComponent<Image>();
+            image.color = new Color(1f, 0.8f, 0.15f, 0.55f);
+            image.raycastTarget = false;
+            marker.gameObject.SetActive(false);
+
+            var result = new SumRow { Highlight = marker.gameObject };
+            result.Caption = NewText("Caption", row, "", 46, 0.03f, 0f, 0.5f, 1f);
+            result.Caption.alignment = TextAlignmentOptions.MidlineLeft;
+            result.Value = NewText("Value", row, "", 52, 0.5f, 0f, 0.97f, 1f);
+            result.Value.alignment = TextAlignmentOptions.MidlineRight;
+            foreach (TMP_Text text in new[] { result.Caption, result.Value })
+            {
+                text.color = ink; text.fontStyle = FontStyles.Bold; text.raycastTarget = false;
+            }
+            return result;
+        }
+
+        private static void InkLine(string name, RectTransform parent, float y, Color ink)
+        {
+            RectTransform line = NewRect(name, parent, 0.06f, y, 0.94f, y + 0.004f);
+            line.gameObject.AddComponent<Image>().color = new Color(ink.r, ink.g, ink.b, 0.6f);
         }
 
         // ------------------------------------------------------------ small UI helpers

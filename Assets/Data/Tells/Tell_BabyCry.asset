@@ -17,3 +17,4 @@ MonoBehaviour:
   description: Its voice turns into a baby's cry.
   subtlety: 2
   detectTool: 0
+  audioClip: {fileID: 8300000, guid: 355d9fa826ddd7540a4bcc40e77855ec, type: 3}
