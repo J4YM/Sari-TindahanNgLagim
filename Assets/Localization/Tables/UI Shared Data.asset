@@ -755,6 +755,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2092801890068725842
+  - m_Id: 14513076556025856
+    m_Key: flow.suki_bonus
+    m_Metadata:
+      m_Items:
+      - rid: 2092801899470782464
+  - m_Id: 14513076719603712
+    m_Key: flow.suki_penalty
+    m_Metadata:
+      m_Items:
+      - rid: 2092801899470782465
+  - m_Id: 14517946008752128
+    m_Key: flow.clean_night
+    m_Metadata:
+      m_Items:
+      - rid: 2092801899775131648
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -815,6 +830,19 @@ MonoBehaviour:
       data:
         m_CommentText: Said when a creature waits for an item the player can still
           buy. {0} = supply.
+    - rid: 2092801899470782464
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Results line: good reputation brought extra money. {0} =
+          amount.'
+    - rid: 2092801899470782465
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Results line: bad reputation cost money. {0} = amount.'
+    - rid: 2092801899775131648
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results line after a night with no human refused. {0} = points.
     - rid: 6235838448500211800
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

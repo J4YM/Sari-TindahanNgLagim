@@ -138,8 +138,8 @@ namespace Tindahan.Game
                 "Tatlong puso. Mawawalan ka ng isa kapag nabentahan mo ang isang halimaw. Isa ang bumabalik pagkatapos ng bawat gabi.",
                 "Three hearts. You lose one if you sell to a monster. One comes back after each night.");
             Add(() => Of(statusText), "Reputasyon, Pera at Oras", "Reputation, Cash and Time",
-                "Bababa ang reputasyon kapag tinanggihan mo ang tao. Magsasara ka nang 5 AM, pagkatapos ng huling mamimili.",
-                "Reputation drops if you turn away a human. You close at 5 AM, after the last customer.");
+                "Bababa ang reputasyon kapag tinanggihan mo ang tao, at mawawalan ka ng pera mula sa mga suki. Magsasara ka nang 5 AM, pagkatapos ng huling mamimili.",
+                "Reputation drops if you turn away a human, and your regulars (suki) spend less. You close at 5 AM, after the last customer.");
             Add(() => Of(serveButton), "Ibenta", "Serve",
                 "Kung tao ang kaharap mo, ibenta. Kwentahin ang kabuuan sa isip, i-type ito, tapos i-type ang eksaktong sukli.",
                 "If your customer is human, serve them. Add up the total in your head, type it, then type the exact change.");

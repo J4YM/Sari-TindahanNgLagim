@@ -10,7 +10,9 @@ using UnityEngine.UI;
 namespace Tindahan.Game
 {
     /// <summary>
-    /// The plot twist after the final night, played as a short film. Everything is built in code when it starts:
+    /// The film after the final night. There are two endings, and the hearts left decide which one plays.
+    /// With a missing heart: the camera slowly pulls away from the empty tindahan, one line, then the credits.
+    /// With full hearts, the secret ending (the plot twist). Everything is built in code when it starts:
     ///   1. The screen fades in on Berto, seen from the front (third person). The camera slowly pulls back.
     ///   2. In the last seconds he changes: a flash, and the Bakunawa rises where he stood.
     ///   3. Hard cut to black and a thunderclap.
@@ -35,6 +37,15 @@ namespace Tindahan.Game
         private const float LineHoldSeconds = 4.5f;
         private const float BlackBeforeCredits = 2f;
         private const float CreditsScrollSpeed = 70f;     // reference pixels per second
+
+        // The other ending (a heart is missing): one long, slow pull away from the empty store.
+        private const float ZoomOutSeconds = 20f;    // the whole camera move
+        private const float ZoomOutLineAt = 5f;      // when the words start, while the camera is still moving
+        private const float ZoomOutFadeOut = 2.5f;   // to black at the end of the move
+        private const float ZoomOutBrightness = 0.75f;   // dimmed so the words stay easy to read
+        // In the store's own space: the grille window is at z 0.65, the road is toward +z.
+        private static readonly Vector3 ZoomFrom = new Vector3(0f, 1.7f, 2.2f), ZoomTo = new Vector3(0f, 2.9f, 8.8f);
+        private static readonly Vector3 ZoomLookFrom = new Vector3(0f, 1.4f, -1f), ZoomLookTo = new Vector3(0f, 1.7f, 0f);
 
         private static readonly Vector3 StagePosition = new Vector3(0f, -700f, 0f);
 
@@ -61,11 +72,12 @@ namespace Tindahan.Game
         private readonly System.Collections.Generic.List<GameObject> created = new System.Collections.Generic.List<GameObject>();   // everything this film makes
 
         /// <summary>Starts the film. Safe to call once; it ends by loading the main menu.</summary>
-        public void Play()
+        /// <param name="secretEnding">true = the player kept every heart and sees the twist.</param>
+        public void Play(bool secretEnding)
         {
             if (IsPlaying) return;
             IsPlaying = true;
-            StartCoroutine(Film());
+            StartCoroutine(Film(secretEnding));
         }
 
         private void Update()
@@ -79,10 +91,24 @@ namespace Tindahan.Game
 
         // ---------------------------------------------------------------- the film
 
-        private IEnumerator Film()
+        private IEnumerator Film(bool secretEnding)
         {
             AudioListener.pause = true;                // the store's music box and dog go quiet; our sources ignore this
             BuildCanvas();
+            yield return secretEnding ? SecretEnding() : UnfinishedEnding();
+
+            // Black again, then the credits.
+            yield return Wait(BlackBeforeCredits);
+            yield return Credits();
+
+            // Back to the main menu. Endless Night is already unlocked: the run was saved as won.
+            yield return Wait(1f);
+            CleanUp();
+            SceneManager.LoadScene(SceneNames.MainMenu);
+        }
+
+        private IEnumerator SecretEnding()
+        {
             BuildStage();
             yield return null;                          // one frame, so the first picture is ready before the fade
 
@@ -151,21 +177,65 @@ namespace Tindahan.Game
             // 4. The line at the bottom of the screen.
             yield return TypeLine(UiText.CurrentLanguage == UiText.Filipino ? FinalLineFilipino : FinalLineEnglish);
             yield return Wait(LineHoldSeconds);
-            for (t = 0f; t < 0.8f; t += Time.unscaledDeltaTime)
+            yield return FadeLineOut();
+        }
+
+        // The camera starts just outside the grille of the real, empty store and slowly backs away down the road.
+        private IEnumerator UnfinishedEnding()
+        {
+            ShowStore();
+            drone.Play();
+            bool said = false;
+            for (float t = 0f; t < ZoomOutSeconds; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))   // a hitch must not jump the camera
+            {
+                float u = Mathf.SmoothStep(0f, 1f, t / ZoomOutSeconds);
+                cam.transform.position = Vector3.Lerp(ZoomFrom, ZoomTo, u);
+                cam.transform.LookAt(Vector3.Lerp(ZoomLookFrom, ZoomLookTo, u));
+                float light = Mathf.Clamp01(t / FadeInSeconds) * Mathf.Clamp01((ZoomOutSeconds - t) / ZoomOutFadeOut);
+                blackout.color = new Color(0f, 0f, 0f, 1f - light * ZoomOutBrightness);
+                droneChannel.BaseVolume = 0.15f * light;
+                if (!said && t >= ZoomOutLineAt)
+                {
+                    said = true;
+                    StartCoroutine(TypeLine(UiText.CurrentLanguage == UiText.Filipino ? UnfinishedLineFilipino : UnfinishedLineEnglish));
+                }
+                yield return null;
+            }
+            blackout.color = Color.black;
+            drone.Stop();
+            yield return Wait(1.5f);          // the words stay a moment on black
+            yield return FadeLineOut();
+            picture.gameObject.SetActive(false);
+        }
+
+        // A camera of our own films the Game scene's store into the full-screen picture.
+        private void ShowStore()
+        {
+            frames = new RenderTexture(Mathf.Min(Screen.width, 1280), Mathf.Min(Screen.height, 720), 24);
+            var camObject = new GameObject("EndingCamera");
+            created.Add(camObject);
+            cam = camObject.AddComponent<Camera>();
+            if (Camera.main != null) cam.CopyFrom(Camera.main);
+            cam.targetTexture = frames;
+            cam.fieldOfView = 50f;
+            cam.depth = -10f;
+            cam.transform.position = ZoomFrom;
+            cam.transform.LookAt(ZoomLookFrom);
+            picture.texture = frames;
+
+            // Berto's tool shelf floats in front of the player: the store should look left behind.
+            ToolPickup pickup = Object.FindFirstObjectByType<ToolPickup>();
+            if (pickup != null) pickup.transform.parent.gameObject.SetActive(false);
+        }
+
+        private IEnumerator FadeLineOut()
+        {
+            for (float t = 0f; t < 0.8f; t += Time.unscaledDeltaTime)
             {
                 lineText.alpha = 1f - t / 0.8f;
                 yield return null;
             }
             lineText.text = "";
-
-            // 5. Black again, then the credits.
-            yield return Wait(BlackBeforeCredits);
-            yield return Credits();
-
-            // 6. Back to the main menu. Endless Night is already unlocked: the run was saved as won.
-            yield return Wait(1f);
-            CleanUp();
-            SceneManager.LoadScene(SceneNames.MainMenu);
         }
 
         // A thunderclap and the screen goes white at once. Waits a moment so the swap behind it is not seen.
@@ -190,6 +260,10 @@ namespace Tindahan.Game
         // Lola Sari's last words. The English is the author's wording; the Filipino is a programmer's translation.
         private const string FinalLineEnglish = "Sorry my child, you were the only monster I failed to save";
         private const string FinalLineFilipino = "Patawad, anak ko. Ikaw lang ang halimaw na hindi ko nailigtas.";
+
+        // The words of the other ending. Again, the Filipino is a programmer's translation.
+        private const string UnfinishedLineEnglish = "Some secrets are yet to be written.\nMysteries do not unfold through imperfect work.";
+        private const string UnfinishedLineFilipino = "May mga lihim na hindi pa naisusulat.\nHindi nabubunyag ang mga hiwaga sa gawang hindi perpekto.";
 
         private IEnumerator Wait(float seconds)
         {

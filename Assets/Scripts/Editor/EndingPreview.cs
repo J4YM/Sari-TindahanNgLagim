@@ -4,13 +4,18 @@ using UnityEngine;
 namespace Tindahan.EditorTools
 {
     /// <summary>
-    /// A testing shortcut: plays the ending film (Berto becomes the Bakunawa, the line, the credits)
+    /// A testing shortcut: plays either ending film (the secret one, or the empty store for a missing heart)
     /// right away, without playing through five nights. Press Play in the Game scene first, then use the menu.
     /// </summary>
     public static class EndingPreview
     {
         [MenuItem("Tindahan/Preview Ending Film (in Play Mode)")]
-        private static void Preview()
+        private static void PreviewSecret() => Preview(true);
+
+        [MenuItem("Tindahan/Preview Missing-Heart Ending (in Play Mode)")]
+        private static void PreviewUnfinished() => Preview(false);
+
+        private static void Preview(bool secretEnding)
         {
             if (!Application.isPlaying)
             {
@@ -23,7 +28,7 @@ namespace Tindahan.EditorTools
                 EditorUtility.DisplayDialog("Preview Ending", "No ending film in this scene. Run Tindahan > Build Game Scene first.", "OK");
                 return;
             }
-            film.Play();
+            film.Play(secretEnding);
         }
     }
 }

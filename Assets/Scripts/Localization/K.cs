@@ -118,6 +118,9 @@ namespace Tindahan.Loc
         public const string FlowServedMonsters = "flow.served_monsters";// {0}
         public const string FlowRefusedHumans = "flow.refused_humans";  // {0}
         public const string FlowStatus = "flow.status";                 // {0} lives {1} rep {2} cash
+        public const string FlowCleanNight = "flow.clean_night";        // {0} reputation gained
+        public const string FlowSukiBonus = "flow.suki_bonus";          // {0} money
+        public const string FlowSukiPenalty = "flow.suki_penalty";      // {0} money
         public const string FlowNextNight = "flow.next_night";
         public const string FlowFinish = "flow.finish";
         public const string FlowGameOver = "flow.game_over";            // {0} night

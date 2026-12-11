@@ -23,6 +23,9 @@ namespace Tindahan.Customers
 
         public bool IsGameOver => Lives <= 0;
 
+        /// <summary>The suki bonus (+) or penalty (-) paid at the end of the last completed night.</summary>
+        public int SukiCentavos { get; private set; }
+
         public int IdentifiedCount { get; private set; }
 
         /// <summary>Buying more of a supply that ran out during tonight.</summary>
@@ -51,7 +54,7 @@ namespace Tindahan.Customers
 
         public void Reset(int lives, int reputation)
         {
-            Lives = lives; Reputation = reputation; CashCentavos = 0;
+            Lives = lives; Reputation = reputation; CashCentavos = 0; SukiCentavos = 0;
             AnomaliesCaught = AnomaliesServed = HumansRefused = IdentifiedCount = 0;
             angry.Clear();
             unlocked.Clear();
@@ -112,6 +115,18 @@ namespace Tindahan.Customers
 
         /// <summary>A human who waited too long also leaves unhappy.</summary>
         public void TimedOutHuman() => Reputation--;
+
+        /// <summary>
+        /// End of a night: a night with no human turned away earns 1 reputation, then the regular
+        /// customers reward or punish the store's reputation with money.
+        /// </summary>
+        public int ApplySuki(int humansRefusedTonight)
+        {
+            if (humansRefusedTonight == 0) Reputation += SukiRules.CleanNightReputation;
+            SukiCentavos = SukiRules.Adjustment(Reputation, CashCentavos);
+            CashCentavos += SukiCentavos;
+            return SukiCentavos;
+        }
 
         /// <summary>
         /// The store keeps what the customer paid minus the change it handed back, so wrong change

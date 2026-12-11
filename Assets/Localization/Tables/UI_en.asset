@@ -776,6 +776,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6235838448500211900
+  - m_Id: 14513076556025856
+    m_Localized: 'Suki bonus: +{0}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14513076719603712
+    m_Localized: 'Lost suki: -{0}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14517946008752128
+    m_Localized: 'No one turned away: reputation +{0}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
   references:
     version: 2
     RefIds:
@@ -932,3 +947,6 @@ MonoBehaviour:
         - id: 14463216238743554
         - id: 14463216238743555
         - id: 14463216238743556
+        - id: 14513076556025856
+        - id: 14513076719603712
+        - id: 14517946008752128

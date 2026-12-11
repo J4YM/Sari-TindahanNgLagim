@@ -43,8 +43,8 @@ namespace Tindahan.Game
             new Section
             {
                 TitleFil = "Mga Buhay at Reputasyon", TitleEn = "Lives and Reputation",
-                TextFil = "Tatlo ang buhay mo. Nawawala ang isa kapag nabentahan mo ang halimaw, at isa ang bumabalik pagkatapos ng bawat gabi. Kapag naubos, tapos ang laro.\n\nBumababa ang reputasyon kapag tinanggihan mo ang tao.",
-                TextEn = "You have three lives. You lose one when you sell to a monster, and one comes back after each night. Lose them all and the game is over.\n\nYour reputation drops when you turn away a human."
+                TextFil = "Tatlo ang buhay mo. Nawawala ang isa kapag nabentahan mo ang halimaw, at isa ang bumabalik pagkatapos ng bawat gabi. Kapag naubos, tapos ang laro.\n\nBumababa ang reputasyon kapag tinanggihan mo ang tao, at tumataas kapag natukoy mo ang halimaw o natapos ang gabi nang walang taong tinanggihan. Sa dulo ng gabi, ₱5 ang bawat puntos na lampas o kulang sa 5 (hanggang ₱30): dagdag mula sa mga suki, o bawas sa kita.",
+                TextEn = "You have three lives. You lose one when you sell to a monster, and one comes back after each night. Lose them all and the game is over.\n\nYour reputation drops when you turn away a human, and rises when you name a monster correctly or finish a night without turning away a human. At the end of a night, each point above or below 5 is worth ₱5 (up to ₱30): a bonus from your regulars (suki), or money lost."
             },
             new Section
             {
@@ -105,6 +105,9 @@ namespace Tindahan.Game
             "#Folklore|#Alamat",
             "Aswang, Manananggal, Tikbalang, Kapre, Tiyanak,|Aswang, Manananggal, Tikbalang, Kapre, Tiyanak,",
             "Duwende, White Lady, Sigbin, Mangkukulam, Bakunawa|Duwende, White Lady, Sigbin, Mangkukulam, Bakunawa",
+            "",
+            "#Sound Design|#Disenyo ng Tunog",
+            "Kier Magat|Kier Magat",
             "",
             "#Music and Sound|#Musika at Tunog",
             "Horror music box by leberch|Horror music box ni leberch",

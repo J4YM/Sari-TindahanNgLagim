@@ -239,6 +239,9 @@ namespace Tindahan.Game
             sb.AppendLine(UiText.Get(K.FlowCaught, night.anomalies_caught));
             sb.AppendLine(UiText.Get(K.FlowServedMonsters, night.anomalies_served));
             sb.AppendLine(UiText.Get(K.FlowRefusedHumans, night.humans_refused));
+            if (night.humans_refused == 0) sb.AppendLine(UiText.Get(K.FlowCleanNight, SukiRules.CleanNightReputation));
+            if (s.SukiCentavos > 0) sb.AppendLine(UiText.Get(K.FlowSukiBonus, Money.Format(s.SukiCentavos)));
+            else if (s.SukiCentavos < 0) sb.AppendLine(UiText.Get(K.FlowSukiPenalty, Money.Format(-s.SukiCentavos)));
             sb.AppendLine();
             sb.Append(UiText.Get(K.FlowStatus, s.Lives, s.Reputation, Money.Format(s.CashCentavos)));
             resultsText.text = sb.ToString();
@@ -342,9 +345,10 @@ namespace Tindahan.Game
                 resultsPanel.SetActive(false);
                 if (endingCinematic != null)
                 {
-                    // After the last night: the twist film, the credits, and back to the menu with Endless Night unlocked.
+                    // After the last night: an ending film, the credits, and back to the menu with Endless Night
+                    // unlocked. Only a player with every heart left gets the secret ending.
                     gm.FinishRun();   // saves the run as won first, so quitting during the film still unlocks it
-                    endingCinematic.Play();
+                    endingCinematic.Play(EndlessRules.EarnsSecretEnding(gm.State.Lives));
                 }
                 // Scene not rebuilt yet: the older version (the mother calls, then the ending screen).
                 else if (finalScene != null) finalScene.Play(StoryScript.FinalScene, ShowEnding, reveal: true);

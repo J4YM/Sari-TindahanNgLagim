@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Tindahan.Game
 {
     /// <summary>
-    /// Base for the full-screen pages built in code (warning, settings, how to play, credits). It makes the
+    /// Base for the full-screen pages built in code (warning, settings, extras). It makes the
     /// canvas, dims what is behind, closes on Escape / the Android back button, and has small helpers to
     /// place panels, texts and buttons by screen fractions (0 to 1).
     /// </summary>

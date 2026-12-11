@@ -27,6 +27,9 @@ namespace Tindahan.Game
         /// </summary>
         public static int LivesAfterNight(int lives) => Math.Min(MaxLives, lives + LivesRestoredPerNight);
 
+        /// <summary>The story's secret ending is only for a player who finishes with every heart.</summary>
+        public static bool EarnsSecretEnding(int lives) => lives >= MaxLives;
+
         /// <summary>A run saved before the mode existed has no mode, and counts as a story run.</summary>
         public static bool IsEndless(string mode) => mode == ModeEndless;
     }

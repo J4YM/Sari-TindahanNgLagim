@@ -149,15 +149,20 @@ namespace Tindahan.Save
             result.humans_refused = s.HumansRefused - refusedAtStart;
             result.completed = completed;
 
+            // After a finished night, reputation turns into money (not counted in the night's sales above).
+            if (completed) s.ApplySuki(result.humans_refused);
+
             Run.cash_centavos = s.CashCentavos;
             Run.lives = s.Lives;
             Run.reputation = s.Reputation;
             Run.status = runStatus;
             if (completed && runStatus == "active")
             {
-                // The next night to play. Both modes give one life back for each night survived (up to 3).
+                // The next night to play. Both modes give one life back for each night survived (up to 3),
+                // except after the story's last night: the hearts left then decide which ending plays.
                 Run.current_night = IsEndless ? Run.current_night + 1 : spawner.Night.nightNo + 1;
-                s.SetLives(EndlessRules.LivesAfterNight(s.Lives));
+                bool storyOver = !IsEndless && GameManager.Instance != null && Run.current_night > GameManager.Instance.NightCount;
+                if (!storyOver) s.SetLives(EndlessRules.LivesAfterNight(s.Lives));
                 Run.lives = s.Lives;
             }
 

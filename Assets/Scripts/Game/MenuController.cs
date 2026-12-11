@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Tindahan.Game
 {
     /// <summary>
-    /// The main menu: Continue, New Game, How to Play, Journal, Settings, Credits, Quit.
+    /// The main menu: Continue, New Game, Journal, Settings, Extras (How to Play and Credits), Quit.
     /// Continue is only enabled when a run is in progress. New Game asks first if that would
     /// throw a run away. On launch the studio intro and then the jumpscare warning show first; the
     /// warning shows again before a new game.
@@ -27,7 +27,7 @@ namespace Tindahan.Game
         private string pendingMode = EndlessRules.ModeStory;
 
         // The buttons added in code; their words are set by Refresh.
-        private TMP_Text howToLabel, settingsLabel, creditsLabel;
+        private TMP_Text settingsLabel, extrasLabel;
 
         private void Start()
         {
@@ -38,7 +38,7 @@ namespace Tindahan.Game
             IntroScreen.PlayOnce(WarningScreen.ShowOnce);
         }
 
-        // Adds How to Play and Credits, turns Options into Settings, and brings the Journal onto the main
+        // Adds Extras, turns Options into Settings, and brings the Journal onto the main
         // list. Done in code so the menu scene does not need to be rebuilt.
         private void ArrangeButtons()
         {
@@ -47,10 +47,8 @@ namespace Tindahan.Game
             Button quit = Find(list, "Button_Quit");
             if (options == null || quit == null) return;
 
-            Button howTo = CopyOf(options, "Button_HowToPlay", () => ReadingScreen.ShowHowToPlay(howToLabel.font));
-            Button credits = CopyOf(options, "Button_Credits", () => ReadingScreen.ShowCredits(creditsLabel.font));
-            howToLabel = howTo.GetComponentInChildren<TMP_Text>();
-            creditsLabel = credits.GetComponentInChildren<TMP_Text>();
+            Button extras = CopyOf(options, "Button_Extras", () => ReadingScreen.ShowExtras(extrasLabel.font));
+            extrasLabel = extras.GetComponentInChildren<TMP_Text>();
             settingsLabel = options.GetComponentInChildren<TMP_Text>();
             // The scene translates this label as "Options"; Refresh writes "Settings" instead.
             var translator = settingsLabel.GetComponentInParent<UnityEngine.Localization.Components.LocalizeStringEvent>();
@@ -60,9 +58,8 @@ namespace Tindahan.Game
             if (journal != null) journal.SetParent(list, false);
 
             // Order from the top.
-            howTo.transform.SetSiblingIndex(options.transform.GetSiblingIndex());
             if (journal != null) journal.SetSiblingIndex(options.transform.GetSiblingIndex());
-            credits.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
+            extras.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
 
             // More entries need a taller list and text that shrinks to fit.
             var rect = (RectTransform)list;
@@ -126,9 +123,8 @@ namespace Tindahan.Game
                 : UiText.Get(K.MenuContinue);
 
             bool fil = UiText.CurrentLanguage == UiText.Filipino;
-            if (howToLabel != null) howToLabel.text = fil ? "Paano Maglaro" : "How to Play";
             if (settingsLabel != null) settingsLabel.text = fil ? "Mga Setting" : "Settings";
-            if (creditsLabel != null) creditsLabel.text = fil ? "Mga Kredito" : "Credits";
+            if (extrasLabel != null) extrasLabel.text = fil ? "Iba Pa" : "Extras";
 
             infoText.text = hasRun
                 ? UiText.Get(K.MenuRunInfo, gm.Run.lives, gm.Run.reputation, Tindahan.Data.Money.Format(gm.Run.cash_centavos))

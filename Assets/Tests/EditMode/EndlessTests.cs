@@ -29,6 +29,14 @@ namespace Tindahan.Tests
         }
 
         [Test]
+        public void TheSecretEnding_NeedsEveryHeart()
+        {
+            Assert.IsTrue(EndlessRules.EarnsSecretEnding(3));
+            Assert.IsFalse(EndlessRules.EarnsSecretEnding(2));
+            Assert.IsFalse(EndlessRules.EarnsSecretEnding(1));
+        }
+
+        [Test]
         public void OldSavesWithNoMode_CountAsStoryRuns()
         {
             Assert.IsFalse(EndlessRules.IsEndless(null));
