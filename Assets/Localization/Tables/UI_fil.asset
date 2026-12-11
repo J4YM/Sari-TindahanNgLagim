@@ -90,7 +90,7 @@ MonoBehaviour:
       m_Items:
       - rid: 6235838448500211899
   - m_Id: 6571970571
-    m_Localized: Baterya {0}   Bawang {1}   Asin {2}
+    m_Localized: Flashlight {0}   Bawang {1}   Asin {2}
     m_Metadata:
       m_Items:
       - rid: 6235838448500211899
@@ -714,6 +714,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6235838448500211899
+  - m_Id: 14436515618246656
+    m_Localized: Ubos na ang baterya ng flashlight.
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
   references:
     version: 2
     RefIds:
@@ -857,3 +862,4 @@ MonoBehaviour:
         - id: 9432497082880000
         - id: 9432497120628736
         - id: 9432497120628737
+        - id: 14436515618246656

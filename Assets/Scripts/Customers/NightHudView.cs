@@ -101,9 +101,8 @@ namespace Tindahan.Customers
             int last = statusText.text.LastIndexOf("    ");
             if (last >= 0) statusText.text = statusText.text.Substring(0, last) + "    " + ClockText();
             if (hearts != null) hearts.SetLives(s.Lives);
-            suppliesText.text = UiText.Get(K.HudSupplies, 0, tools.GarlicStock, tools.SaltStock);
-            int gap = suppliesText.text.IndexOf("   ");   // the flashlight is unlimited now, so drop the battery part
-            if (gap >= 0) suppliesText.text = suppliesText.text.Substring(gap).TrimStart();
+            suppliesText.text = UiText.Get(K.HudSupplies, tools.Stock.Uses(DetectTool.Flashlight),
+                                           tools.Stock.Uses(DetectTool.Garlic), tools.Stock.Uses(DetectTool.Salt));
 
             // The customer's description (like "Huge man in the dark") used to be shown here for testing.
             // It gave away who is a monster, so the line is hidden for the real game.
@@ -117,7 +116,13 @@ namespace Tindahan.Customers
         private void OnToolUsed(InspectionResult r)
         {
             string tool = BestiaryText.ToolLabel(r.Tool);
-            if (!r.WasUsed) { Tindahan.Game.Narrator.Say(UiText.Get(K.LogToolNoSupply, tool)); return; }
+            if (!r.WasUsed)
+            {
+                Tindahan.Game.Narrator.Say(r.Tool == DetectTool.Flashlight
+                    ? UiText.Get(K.LogBatteryEmpty)
+                    : UiText.Get(K.LogToolNoSupply, tool));
+                return;
+            }
 
             // What the player noticed is told in the typed box at the bottom of the screen (see Narrator),
             // so a clue that has no animation of its own is still explained.

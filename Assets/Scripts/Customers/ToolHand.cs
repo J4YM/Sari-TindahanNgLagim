@@ -234,6 +234,14 @@ namespace Tindahan.Customers
         {
             Customer c = spawner.Current;
             if (c == null || c.State != CustomerState.Waiting) return;
+            if (held.Tool == DetectTool.Flashlight && !tools.CanUse(DetectTool.Flashlight))
+            {
+                // Flat battery: the switch clicks, no light comes, and the flashlight goes back.
+                Tindahan.Game.GameSounds.Instance?.PlayFlashlightClick();
+                tools.UseFlashlight();   // reports "empty"; the customer loses no patience
+                PutBack();
+                return;
+            }
             if (held.Tool == DetectTool.Flashlight) StartCoroutine(ShineFlashlight(c));
             else if (held.Tool == DetectTool.Mirror) StartCoroutine(UseMirror(c));
             else StartCoroutine(Reach(c));

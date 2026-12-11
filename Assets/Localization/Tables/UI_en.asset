@@ -90,7 +90,7 @@ MonoBehaviour:
       m_Items:
       - rid: 6235838448500211900
   - m_Id: 6571970571
-    m_Localized: Battery {0}   Garlic {1}   Salt {2}
+    m_Localized: Flashlight {0}   Garlic {1}   Salt {2}
     m_Metadata:
       m_Items:
       - rid: 6235838448500211900
@@ -711,6 +711,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6235838448500211900
+  - m_Id: 14436515618246656
+    m_Localized: The flashlight battery is empty.
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
   references:
     version: 2
     RefIds:
@@ -854,3 +859,4 @@ MonoBehaviour:
         - id: 9432497082880000
         - id: 9432497120628736
         - id: 9432497120628737
+        - id: 14436515618246656

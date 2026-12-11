@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using Tindahan.Customers;
 using Tindahan.Data;
@@ -124,6 +125,30 @@ namespace Tindahan.Tests
             SupplyRules.GiveStarting(stock, new[] { battery, salt });
             Assert.AreEqual(2, stock.Uses(DetectTool.Flashlight));
             Assert.AreEqual(2, stock.Uses(DetectTool.Salt));
+        }
+
+        // ---- the tools ----
+
+        [Test]
+        public void Flashlight_WithNoCharge_IsNotUsed_ThenWorksTwiceWithOneBattery()
+        {
+            var go = new GameObject("test");
+            created.Add(go);
+            var spawner = go.AddComponent<CustomerSpawner>();
+            var tools = go.AddComponent<InspectionTools>();
+            var customer = go.AddComponent<Customer>();
+            customer.State = CustomerState.Waiting;
+
+            // These are private: the scene sets one and the spawner itself sets the other.
+            typeof(InspectionTools).GetField("spawner", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(tools, spawner);
+            typeof(CustomerSpawner).GetProperty("Current").SetValue(spawner, customer);
+
+            tools.Stock.Set(DetectTool.Flashlight, 0);
+            Assert.IsFalse(tools.Use(DetectTool.Flashlight).WasUsed);
+            tools.Stock.Set(DetectTool.Flashlight, 2);
+            Assert.IsTrue(tools.Use(DetectTool.Flashlight).WasUsed);
+            Assert.IsTrue(tools.Use(DetectTool.Flashlight).WasUsed);
+            Assert.IsFalse(tools.Use(DetectTool.Flashlight).WasUsed);
         }
 
         // ---- buying ----

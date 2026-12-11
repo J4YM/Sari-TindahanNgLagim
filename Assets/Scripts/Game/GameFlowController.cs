@@ -55,11 +55,6 @@ namespace Tindahan.Game
         [SerializeField, Tooltip("Lola Sari's voice, one clip per line of the opening scene.")]
         private AudioClip[] openingVoice;
 
-        [Header("Supplies at the start of each night")]
-        [SerializeField] private int flashlightBattery = 5;
-        [SerializeField] private int garlic = 3;
-        [SerializeField] private int salt = 3;
-
         private GameManager gm;
         private ScreenFader fader;          // fade out / fade in between nights
         private GameObject noteBackdrop;    // the blurred store behind Lola Sari's note
@@ -121,7 +116,8 @@ namespace Tindahan.Game
         private void BeginNight(int nightNo)
         {
             HideAllPanels();
-            tools.Restock(flashlightBattery, garlic, salt);
+            // Lola Sari's cupboard: nobody starts a night with nothing.
+            SupplyRules.TopUp(gm.Supplies, gm.Database.supplies);
 
             if (gm.IsEndless)
             {

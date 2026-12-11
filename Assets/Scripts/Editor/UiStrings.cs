@@ -41,7 +41,7 @@ namespace Tindahan.EditorTools
 
             // ---- night HUD ----
             new Entry(K.HudStatus, "Buhay: {0}    Reputasyon: {1}    Pera: {2}    Mamimili {3}/{4}", "Lives: {0}    Reputation: {1}    Cash: {2}    Customer {3}/{4}", "Top bar during a night. {3}/{4} = customers arrived out of the night's total."),
-            new Entry(K.HudSupplies, "Baterya {0}   Bawang {1}   Asin {2}", "Battery {0}   Garlic {1}   Salt {2}", "Top right during a night: flashlight battery, garlic and salt left."),
+            new Entry(K.HudSupplies, "Flashlight {0}   Bawang {1}   Asin {2}", "Flashlight {0}   Garlic {1}   Salt {2}", "Top right during a night: flashlight, garlic and salt uses left."),
             new Entry(K.HudCustomer, "{0}\nPasensya: {1}s", "{0}\nPatience: {1}s", "Under the top bar. {0} = customer name, {1} = seconds before they walk away."),
             new Entry(K.HudNightOver, "TAPOS ANG GABI\nPera {0}   Nahuli {1}   Naibenta sa halimaw {2}   Tinanggihang tao {3}", "NIGHT OVER\nCash {0}   Caught {1}   Served to monsters {2}   Humans refused {3}", "Banner when the last customer has left."),
             new Entry(K.HudGameOver, "GAME OVER\nNawalan ka ng lahat ng buhay", "GAME OVER\nYou ran out of lives", "Banner when the last life is lost."),
@@ -66,6 +66,7 @@ namespace Tindahan.EditorTools
             // ---- night log ----
             new Entry(K.LogArrived, "Dumating: {0}", "Arrived: {0}", "Log line. {0} = customer description."),
             new Entry(K.LogToolNoSupply, "{0}: ubos na ang supply", "{0}: out of supply", "Log line. {0} = tool name."),
+            new Entry(K.LogBatteryEmpty, "Ubos na ang baterya ng flashlight.", "The flashlight battery is empty.", "Said when the flashlight is used with no battery left."),
             new Entry(K.LogToolNothing, "{0}: walang kakaiba", "{0}: nothing unusual", "Log line when a tool shows nothing. {0} = tool name."),
             new Entry(K.LogToolFound, "{0}: {1}", "{0}: {1}", "Log line when a tool reveals a clue. {0} = tool name, {1} = the clue."),
             new Entry(K.LogServedHuman, "Nabenta sa tao", "Served a human", "Log line, end of a visit."),

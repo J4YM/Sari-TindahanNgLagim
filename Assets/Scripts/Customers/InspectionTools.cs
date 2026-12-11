@@ -9,8 +9,9 @@ namespace Tindahan.Customers
     /// The player's six tools: mirror, flashlight, bulb shadow, garlic, salt and money check.
     /// Each use costs something, so the player cannot check everyone with everything:
     ///   - patience (the customer waits while you look),
-    ///   - flashlight battery (per night),
-    ///   - garlic / salt stock (you buy it yourself).
+    ///   - flashlight uses (one battery = 2),
+    ///   - garlic / salt uses.
+    /// The supplies carry over between nights and are bought in the shop before a night (SupplyShopScreen).
     /// Wire each button to UseMirror, UseFlashlight, ... or call Use(tool).
     /// </summary>
     public class InspectionTools : MonoBehaviour
@@ -25,14 +26,20 @@ namespace Tindahan.Customers
         [SerializeField] private float saltCost = 1f;
         [SerializeField] private float moneyCheckCost = 3f;
 
-        [Header("Supplies (INVENTORY will replace these once saving exists)")]
-        [SerializeField] private int flashlightBattery = 5;
-        [SerializeField] private int garlicStock = 3;
-        [SerializeField] private int saltStock = 3;
+        private SupplyStock stock;
 
-        public int FlashlightBattery => flashlightBattery;
-        public int GarlicStock => garlicStock;
-        public int SaltStock => saltStock;
+        /// <summary>The uses left. The GameManager's, so they carry over between nights.</summary>
+        public SupplyStock Stock => stock ??= FindStock();
+
+        private SupplyStock FindStock()
+        {
+            if (Tindahan.Game.GameManager.Instance != null) return Tindahan.Game.GameManager.Instance.Supplies;
+
+            // A test scene without a GameManager: start with what a new run starts with.
+            var fresh = new SupplyStock();
+            if (spawner != null && spawner.Database != null) SupplyRules.GiveStarting(fresh, spawner.Database.supplies);
+            return fresh;
+        }
 
         /// <summary>Raised after every use, with what was revealed.</summary>
         public event Action<InspectionResult> ToolUsed;
@@ -45,21 +52,7 @@ namespace Tindahan.Customers
         public void UseSalt() => Use(DetectTool.Salt);
         public void UseMoneyCheck() => Use(DetectTool.MoneyCheck);
 
-        /// <summary>Set the supplies at the start of a night.</summary>
-        public void Restock(int battery, int garlic, int salt)
-        {
-            flashlightBattery = battery; garlicStock = garlic; saltStock = salt;
-        }
-
-        public bool CanUse(DetectTool tool)
-        {
-            switch (tool)
-            {
-                case DetectTool.Garlic: return garlicStock > 0;
-                case DetectTool.Salt: return saltStock > 0;
-                default: return true;
-            }
-        }
+        public bool CanUse(DetectTool tool) => Stock.Has(tool);
 
         /// <summary>
         /// Uses a tool on the customer at the grille. Returns null if nobody is there to inspect.
@@ -78,19 +71,12 @@ namespace Tindahan.Customers
                 return empty;
             }
 
-            Consume(tool);
+            Stock.Consume(tool);
             customer.DrainPatience(PatienceCost(tool));
 
             InspectionResult result = customer.Inspect(tool);
             ToolUsed?.Invoke(result);
             return result;
-        }
-
-        private void Consume(DetectTool tool)
-        {
-            // The flashlight is unlimited; only garlic and salt run out.
-            if (tool == DetectTool.Garlic) garlicStock--;
-            else if (tool == DetectTool.Salt) saltStock--;
         }
 
         private float PatienceCost(DetectTool tool)

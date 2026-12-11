@@ -690,6 +690,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6235839040667254853
+  - m_Id: 14436515618246656
+    m_Key: log.battery_empty
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725830
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -697,6 +702,10 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2092801890068725830
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Said when the flashlight is used with no battery left.
     - rid: 6235838448500211800
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:
@@ -767,8 +776,8 @@ MonoBehaviour:
     - rid: 6235838448500211816
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Top right during a night: flashlight battery, garlic and
-          salt left.'
+        m_CommentText: 'Top right during a night: flashlight, garlic and salt uses
+          left.'
     - rid: 6235838448500211817
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

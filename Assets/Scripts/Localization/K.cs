@@ -28,7 +28,7 @@ namespace Tindahan.Loc
 
         // ---- night HUD ----
         public const string HudStatus = "hud.status";                   // {0} lives {1} rep {2} cash {3} arrived {4} total
-        public const string HudSupplies = "hud.supplies";               // {0} battery {1} garlic {2} salt
+        public const string HudSupplies = "hud.supplies";               // {0} flashlight {1} garlic {2} salt (uses left)
         public const string HudCustomer = "hud.customer";               // {0} name {1} patience seconds
         public const string HudNightOver = "hud.night_over";            // {0} cash {1} caught {2} served {3} refused
         public const string HudGameOver = "hud.game_over";
@@ -53,6 +53,7 @@ namespace Tindahan.Loc
         // ---- night log ----
         public const string LogArrived = "log.arrived";                 // {0} customer
         public const string LogToolNoSupply = "log.tool_no_supply";     // {0} tool
+        public const string LogBatteryEmpty = "log.battery_empty";
         public const string LogToolNothing = "log.tool_nothing";        // {0} tool
         public const string LogToolFound = "log.tool_found";            // {0} tool {1} tell description
         public const string LogServedHuman = "log.served_human";
