@@ -725,6 +725,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2092801890068725836
+  - m_Id: 14463216226160640
+    m_Key: restock.title
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725837
+  - m_Id: 14463216238743552
+    m_Key: restock.offer
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725838
+  - m_Id: 14463216238743553
+    m_Key: restock.left
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725839
+  - m_Id: 14463216238743554
+    m_Key: restock.buy
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725840
+  - m_Id: 14463216238743555
+    m_Key: restock.no
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725841
+  - m_Id: 14463216238743556
+    m_Key: restock.hurry
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725842
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -760,6 +790,31 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: 'Shop button: pay and start the night.'
+    - rid: 2092801890068725837
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Box shown when a tool that ran out is tapped. {0} = supply.
+    - rid: 2092801890068725838
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: The offer. {0} = price, {1} = uses it gives.
+    - rid: 2092801890068725839
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: How many more times this item can be bought tonight.
+    - rid: 2092801890068725840
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button: buy one.'
+    - rid: 2092801890068725841
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Button: close the box without buying.'
+    - rid: 2092801890068725842
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Said when a creature waits for an item the player can still
+          buy. {0} = supply.
     - rid: 6235838448500211800
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

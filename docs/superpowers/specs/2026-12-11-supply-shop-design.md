@@ -82,6 +82,17 @@ afford it. Large buttons for phones.
 | `NightHudView` | Show flashlight uses again (the code that hides it is removed). |
 | `UiStrings`, `K`, `Tutorial`, `GameText` | Filipino and English shop text; update the flashlight and How to Play text. |
 
+## Buying more during a night
+
+Tapping a flashlight, garlic or salt that has run out opens a "buy more?" box, and the game pauses. One purchase
+costs the shop price and may use money earned that night. Each item can be bought 3 times per night.
+
+If a creature is waiting for garlic or salt that has run out and the player can still pay, they have about 10
+seconds to buy before it attacks. Without money or purchases left it attacks as before.
+
+Purchases are saved only when the night ends, so quitting mid-night returns the money. The results screen does
+not subtract them from "Earned".
+
 ## Phase 2: Extra goods
 
 Built after phase 1 works. Added as a second section of the same shop screen.

@@ -19,4 +19,5 @@ MonoBehaviour:
   priceCentavos: 1500
   usesPerPurchase: 2
   freeMinimumUses: 2
+  freeShareOfCustomers: 0.5
   startingUses: 2

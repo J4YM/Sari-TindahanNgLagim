@@ -24,6 +24,8 @@ namespace Tindahan.Customers
         private float warningDelay = 2f;
         [SerializeField, Tooltip("Seconds between that warning and the attack.")]
         private float attackDelay = 3f;
+        [SerializeField, Tooltip("Seconds to buy more before the attack, when buying is still possible.")]
+        private float buyDelay = 8f;
 
         /// <summary>The right counter was used on a creature.</summary>
         public event Action<CreatureSO> CounterApplied;
@@ -56,17 +58,37 @@ namespace Tindahan.Customers
             return true;
         }
 
+        // True if the item has run out but the player can still buy more tonight, and can pay for it.
+        private bool CanStillBuy(CounterTool tool)
+        {
+            Tindahan.Game.GameManager gm = Tindahan.Game.GameManager.Instance;
+            if (gm == null) return false;
+
+            DetectTool item = tool == CounterTool.Salt ? DetectTool.Salt : DetectTool.Garlic;
+            SupplySO supply = gm.Database.supplies.Find(s => s != null && s.tool == item);
+            return supply != null && gm.State.CashCentavos >= supply.priceCentavos
+                   && gm.State.Restock.CanOffer(gm.Supplies, item);
+        }
+
         private IEnumerator AttackWhenHelpless(Customer c)
         {
             // A short wait first, so the "it will not leave" message can be read.
             yield return new WaitForSeconds(warningDelay);
             if (!IsStillWaiting(c)) yield break;
-            Tindahan.Game.Narrator.Say(UiText.CurrentLanguage == UiText.Filipino
-                ? "Wala ka nang panlaban..."
-                : "You have nothing left to drive it away...");
 
-            yield return new WaitForSeconds(attackDelay);
-            if (IsStillWaiting(c)) decisions.CreatureAttacks(c);
+            CounterTool counter = c.Template.creature.counterTool;
+            bool canBuy = CanStillBuy(counter);
+            if (canBuy)
+                Tindahan.Game.Narrator.Say(UiText.Get(K.RestockHurry,
+                    UiText.Get(counter == CounterTool.Salt ? K.CounterSalt : K.CounterGarlic)));
+            else
+                Tindahan.Game.Narrator.Say(UiText.CurrentLanguage == UiText.Filipino
+                    ? "Wala ka nang panlaban..."
+                    : "You have nothing left to drive it away...");
+
+            // Longer if there is something to buy. (The wait stops while the "buy more?" box is open.)
+            yield return new WaitForSeconds(canBuy ? buyDelay : attackDelay);
+            if (IsStillWaiting(c) && !HasSupplyFor(counter)) decisions.CreatureAttacks(c);
         }
 
         // False if the visit ended some other way (for example the player served it) or the night stopped.

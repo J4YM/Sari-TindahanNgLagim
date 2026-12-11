@@ -78,7 +78,9 @@ namespace Tindahan.Player
 
         private void Update()
         {
-            if (Time.timeScale > 0f && !Tindahan.Game.NightGuide.BlocksInteract && interact.WasPressedThisFrame()) Toggle();
+            bool boxOpen = Tindahan.Game.SecretCashbox.IsBusy;
+            if (Current == Mode.Walking) player.enabled = !boxOpen && CanWalk;   // he stands still while using the cashbox
+            if (Time.timeScale > 0f && !boxOpen && !Tindahan.Game.NightGuide.BlocksInteract && interact.WasPressedThisFrame()) Toggle();
             if (touchControls != null) touchControls.SetActive(Current == Mode.Walking && IsTouch);   // follows the input in use
             UpdateCursor();
             UpdatePrompt();
@@ -87,12 +89,16 @@ namespace Tindahan.Player
         /// <summary>The on-screen button (phones) and the E key both land here.</summary>
         public void Toggle()
         {
-            if (moving || ScareEffects.IsPlaying) return;
+            if (moving || ScareEffects.IsPlaying || Tindahan.Game.SecretCashbox.IsBusy) return;
 
             if (Current == Mode.Serving)
             {
                 if (registerPanel != null && registerPanel.activeSelf) return;   // finish the sale first
                 Apply(Mode.Walking);
+            }
+            else if (LookingAtCashbox())
+            {
+                Tindahan.Game.SecretCashbox.Instance.Open();
             }
             else if (IsNearCounter())
             {
@@ -119,6 +125,11 @@ namespace Tindahan.Player
             Apply(Mode.Walking);
         }
 
+        private static bool CanWalk => !Tindahan.Game.NightGuide.IsOpen || Tindahan.Game.NightGuide.FreeWalk;   // first step only
+
+        private bool LookingAtCashbox() =>
+            Tindahan.Game.SecretCashbox.Instance != null && Tindahan.Game.SecretCashbox.Instance.CanReach(player.CameraPivot);
+
         private bool IsNearCounter()
         {
             Vector3 d = player.transform.position - counterSpot.position;
@@ -129,6 +140,7 @@ namespace Tindahan.Player
         // Night over or game over: the result screens need the cursor, so go back to the counter at once.
         private void ForceServing()
         {
+            if (Tindahan.Game.SecretCashbox.Instance != null) Tindahan.Game.SecretCashbox.Instance.Close();
             StopAllCoroutines();
             moving = false;
             SnapToCounter();
@@ -174,7 +186,7 @@ namespace Tindahan.Player
         {
             Current = mode;
             bool serving = mode == Mode.Serving;
-            player.enabled = !serving && (!Tindahan.Game.NightGuide.IsOpen || Tindahan.Game.NightGuide.FreeWalk);   // he can walk in the first step only
+            player.enabled = !serving && CanWalk;
 
             servingHud.alpha = serving ? 1f : 0f;
             servingHud.interactable = serving;
@@ -189,10 +201,12 @@ namespace Tindahan.Player
         private void UpdateCursor()
         {
             // Lock the mouse only while walking on PC, and never while the game is paused.
-            bool lockIt = Current == Mode.Walking && !IsTouch && Time.timeScale > 0f && (!Tindahan.Game.NightGuide.IsOpen || Tindahan.Game.NightGuide.FreeWalk);
+            bool lockIt = Current == Mode.Walking && !Tindahan.Game.SecretCashbox.IsBusy && !IsTouch && Time.timeScale > 0f && (!Tindahan.Game.NightGuide.IsOpen || Tindahan.Game.NightGuide.FreeWalk);
             Cursor.lockState = lockIt ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !lockIt;
         }
+
+        private static string OpenWord => UiText.CurrentLanguage == UiText.Filipino ? "Buksan" : "Open";
 
         private void UpdatePrompt()
         {
@@ -202,7 +216,12 @@ namespace Tindahan.Player
             {
                 bool customerWaiting = spawner != null && spawner.Current != null
                                        && spawner.Current.State == CustomerState.Waiting;
-                if (IsNearCounter())
+                bool atBox = LookingAtCashbox();
+                if (modeButtonLabel != null)   // the round button on phones says what it will do
+                    modeButtonLabel.text = atBox ? OpenWord : UiText.Get(K.PlayerServe);
+                if (atBox)
+                    text = IsTouch ? OpenWord : "[E] " + OpenWord;
+                else if (IsNearCounter())
                     text = IsTouch ? UiText.Get(K.PlayerServe) : "[E] " + UiText.Get(K.PlayerServe);
                 else if (customerWaiting)
                     text = UiText.Get(K.PlayerCustomerWaiting);

@@ -118,6 +118,29 @@ namespace Tindahan.Tests
             Assert.AreEqual(5, stock.Uses(DetectTool.Salt));
         }
 
+        [TestCase(4, 2)]    // Night 1
+        [TestCase(6, 3)]
+        [TestCase(8, 4)]
+        [TestCase(10, 5)]
+        [TestCase(12, 6)]   // Night 5 and Endless
+        [TestCase(7, 4)]    // an odd count rounds up
+        [TestCase(0, 2)]    // never below the fixed minimum
+        public void TopUp_FreeFlashesGrowWithTheCustomers(int customers, int expected)
+        {
+            battery.freeShareOfCustomers = 0.5f;
+            SupplyRules.TopUp(stock, new[] { battery, salt }, customers);
+            Assert.AreEqual(expected, stock.Uses(DetectTool.Flashlight));
+            Assert.AreEqual(1, stock.Uses(DetectTool.Salt));   // no share: stays at its fixed minimum
+        }
+
+        [Test]
+        public void ProjectDatabase_OnlyTheBatteryGrowsWithTheCustomers()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<ContentDatabase>("Assets/Data/ContentDatabase.asset");
+            foreach (SupplySO s in db.supplies)
+                Assert.AreEqual(s.tool == DetectTool.Flashlight ? 0.5f : 0f, s.freeShareOfCustomers, s.name);
+        }
+
         [Test]
         public void GiveStarting_ReplacesWhateverWasThere()
         {

@@ -75,6 +75,14 @@ namespace Tindahan.EditorTools
             new Entry(K.ShopHave, "Natitirang gamit: {0}", "Uses left: {0}", "Shop row: uses already owned."),
             new Entry(K.ShopTotal, "Kabuuan: {0}   Matitira: {1}", "Total: {0}   Left: {1}", "Shop: cost of the basket and the money left after it."),
             new Entry(K.ShopOpen, "Buksan ang tindahan", "Open the store", "Shop button: pay and start the night."),
+
+            // ---- buying more during a night ----
+            new Entry(K.RestockTitle, "Ubos na ang {0}", "Out of {0}", "Box shown when a tool that ran out is tapped. {0} = supply."),
+            new Entry(K.RestockOffer, "Bumili ng isa sa halagang {0}  (gamit: {1})", "Buy one for {0}  (uses: {1})", "The offer. {0} = price, {1} = uses it gives."),
+            new Entry(K.RestockLeft, "Natitirang bili ngayong gabi: {0}/{1}", "Purchases left tonight: {0}/{1}", "How many more times this item can be bought tonight."),
+            new Entry(K.RestockBuy, "Bumili", "Buy", "Button: buy one."),
+            new Entry(K.RestockNo, "Huwag na", "Not now", "Button: close the box without buying."),
+            new Entry(K.RestockHurry, "Ubos na ang {0}! Bumili, bilis!", "Out of {0}! Buy more, quickly!", "Said when a creature waits for an item the player can still buy. {0} = supply."),
             new Entry(K.LogToolNothing, "{0}: walang kakaiba", "{0}: nothing unusual", "Log line when a tool shows nothing. {0} = tool name."),
             new Entry(K.LogToolFound, "{0}: {1}", "{0}: {1}", "Log line when a tool reveals a clue. {0} = tool name, {1} = the clue."),
             new Entry(K.LogServedHuman, "Nabenta sa tao", "Served a human", "Log line, end of a visit."),

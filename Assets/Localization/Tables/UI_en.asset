@@ -746,6 +746,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6235838448500211900
+  - m_Id: 14463216226160640
+    m_Localized: Out of {0}
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14463216238743552
+    m_Localized: 'Buy one for {0}  (uses: {1})'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14463216238743553
+    m_Localized: 'Purchases left tonight: {0}/{1}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14463216238743554
+    m_Localized: Buy
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14463216238743555
+    m_Localized: Not now
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14463216238743556
+    m_Localized: Out of {0}! Buy more, quickly!
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
   references:
     version: 2
     RefIds:
@@ -896,3 +926,9 @@ MonoBehaviour:
         - id: 14436927243046914
         - id: 14436927243046915
         - id: 14436927243046916
+        - id: 14463216226160640
+        - id: 14463216238743552
+        - id: 14463216238743553
+        - id: 14463216238743554
+        - id: 14463216238743555
+        - id: 14463216238743556

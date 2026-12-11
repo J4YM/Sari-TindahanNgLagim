@@ -749,6 +749,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6235838448500211899
+  - m_Id: 14463216226160640
+    m_Localized: Ubos na ang {0}
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14463216238743552
+    m_Localized: 'Bumili ng isa sa halagang {0}  (gamit: {1})'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14463216238743553
+    m_Localized: 'Natitirang bili ngayong gabi: {0}/{1}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14463216238743554
+    m_Localized: Bumili
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14463216238743555
+    m_Localized: Huwag na
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14463216238743556
+    m_Localized: Ubos na ang {0}! Bumili, bilis!
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
   references:
     version: 2
     RefIds:
@@ -899,3 +929,9 @@ MonoBehaviour:
         - id: 14436927243046914
         - id: 14436927243046915
         - id: 14436927243046916
+        - id: 14463216226160640
+        - id: 14463216238743552
+        - id: 14463216238743553
+        - id: 14463216238743554
+        - id: 14463216238743555
+        - id: 14463216238743556

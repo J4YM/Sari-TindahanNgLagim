@@ -91,6 +91,7 @@ namespace Tindahan.Save
             servedAtStart = s.AnomaliesServed;
             refusedAtStart = s.HumansRefused;
             salesTotal = salesCorrect = 0;
+            s.Restock.Reset();   // every night allows the mid-night purchases again
 
             // The story numbers its nights by their assets. Endless Night repeats one night, so the run counts them itself.
             if (!IsEndless) Run.current_night = spawner.Night.nightNo;
@@ -139,7 +140,8 @@ namespace Tindahan.Save
             if (result == null) return;
             NightState s = decisions.State;
 
-            result.earnings_centavos = s.CashCentavos - cashAtStart;
+            // What the store took in: supplies bought during the night are not counted against it.
+            result.earnings_centavos = s.CashCentavos - cashAtStart + s.Restock.SpentCentavos;
             // Math accuracy: sales where both the total and the change were right.
             result.accuracy_pct = salesTotal == 0 ? 100.0 : 100.0 * salesCorrect / salesTotal;
             result.anomalies_caught = s.AnomaliesCaught - caughtAtStart;

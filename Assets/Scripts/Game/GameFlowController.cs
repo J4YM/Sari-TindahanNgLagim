@@ -116,8 +116,11 @@ namespace Tindahan.Game
         private void BeginNight(int nightNo)
         {
             HideAllPanels();
-            // Lola Sari's cupboard: nobody starts a night with nothing.
-            SupplyRules.TopUp(gm.Supplies, gm.Database.supplies);
+            // Lola Sari's cupboard: nobody starts a night with nothing, and busy nights get more flashes.
+            // Endless Night repeats the last night, so it counts that night's customers.
+            int playedNight = gm.IsEndless ? gm.NightCount : nightNo;
+            NightSO night = gm.Database.nights.Find(n => n != null && n.nightNo == playedNight);
+            SupplyRules.TopUp(gm.Supplies, gm.Database.supplies, night != null ? night.customerCount : 0);
 
             if (!SupplyRules.ShopOpensBefore(nightNo, gm.IsEndless))
             {
@@ -405,6 +408,7 @@ namespace Tindahan.Game
             // No pausing on the result screens.
             if (resultsPanel.activeSelf || endingPanel.activeSelf || gameOverPanel.activeSelf) return;
             if (NightGuide.IsOpen) return;
+            if (SecretCashbox.IsBusy) return;   // Escape closes the cashbox instead
             if ((notePanel != null && notePanel.activeSelf) || (finalScene != null && finalScene.IsPlaying)
                 || (endingCinematic != null && endingCinematic.IsPlaying)) return;
 

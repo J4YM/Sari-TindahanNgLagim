@@ -220,8 +220,9 @@ namespace Tindahan.EditorTools
         }
 
         /// <summary>
-        /// Snacks clipped by hand to three uneven strings inside the grille, like a real tindahan:
-        /// uneven gaps, different tilts and sizes, and some sachets hanging in strips of 2-3.
+        /// Snacks clipped by hand to three strings inside the grille, like a real tindahan: uneven gaps,
+        /// slight tilts and sizes. The strings hold exactly 7, 7 and 5 packets (top to bottom): that is the
+        /// code of the cashbox on the fridge (see SecretCashbox), so keep the two together.
         /// Nothing hangs below 1.75 m, so the pass-through hole and the customer's face stay clear.
         /// Bottles and cans (StandingProducts) are set on the counter instead.
         /// </summary>
@@ -237,14 +238,14 @@ namespace Tindahan.EditorTools
 
             var rng = new System.Random(11);   // fixed seed: the same "messy" look every build
             float z = Front - 0.07f;
-            const float lowestBottom = 1.75f;   // just above the top of the pass-through opening
 
-            // Three strings at different heights, lengths and tilts (not a neat grid).
+            // Three strings at different heights, lengths and tilts (not a neat grid). They are far enough
+            // apart that each row of packets can be counted.
             var strings = new[]
             {
-                new HangString { y = 2.52f, slope = -0.015f, xMin = -1.42f, xMax = 1.42f },
-                new HangString { y = 2.27f, slope = 0.03f,  xMin = -1.42f, xMax = 0.85f },
-                new HangString { y = 2.08f, slope = -0.04f, xMin = -0.55f, xMax = 1.42f },
+                new HangString { y = 2.55f, slope = -0.008f, xMin = -1.42f, xMax = 1.42f },
+                new HangString { y = 2.29f, slope = 0.012f,  xMin = -1.42f, xMax = 0.85f },
+                new HangString { y = 2.03f, slope = -0.012f, xMin = -0.55f, xMax = 1.42f },
             };
             foreach (HangString s in strings)
             {
@@ -271,35 +272,24 @@ namespace Tindahan.EditorTools
                 (hanging[i], hanging[j]) = (hanging[j], hanging[i]);
             }
 
-            // Walk along each string, clipping products on with uneven gaps.
+            // Clip a set number of packets on each string. With fewer pictures than places, some repeat.
+            int[] packets = { 7, 7, 5 };
             int next = 0;
-            for (int si = 0; si < strings.Length && next < hanging.Count; si++)
+            for (int si = 0; si < strings.Length && hanging.Count > 0; si++)
             {
                 HangString s = strings[si];
-                float x = s.xMin + Range(rng, 0.05f, 0.18f);
-                while (next < hanging.Count)
+                float gap = (s.xMax - s.xMin) / packets[si];
+                for (int i = 0; i < packets[si]; i++, next++)
                 {
-                    float size = 0.24f * Range(rng, 0.8f, 1.15f);
-                    if (x + size / 2f > s.xMax) break;   // string is full, go to the next one
-
-                    float top = s.YAt(x) - Range(rng, 0f, 0.04f);   // some clipped higher, some lower
-                    // Strips of the same sachet, if there is room above the 1.7 m line.
-                    int copies = rng.NextDouble() < 0.35 ? 2 + rng.Next(2) : 1;
-                    while (copies > 1 && top - copies * size * 0.92f < lowestBottom) copies--;
+                    float size = 0.22f * Range(rng, 0.85f, 1f);
+                    float x = s.xMin + gap * (i + 0.5f) + Range(rng, -0.025f, 0.025f);
+                    float top = s.YAt(x) - Range(rng, 0f, 0.025f);   // some clipped higher, some lower
 
                     Peg(rack, new Vector3(x, top + 0.01f, z - 0.005f), pegMat);
-                    for (int c = 0; c < copies; c++)
-                    {
-                        float y = top - size / 2f - c * size * 0.92f;
-                        GameObject q = Quad("Hanging", rack, new Vector3(x + Range(rng, -0.01f, 0.01f), y, z), new Vector2(size, size), hanging[next]);
-                        q.transform.rotation = Quaternion.Euler(0f, Range(rng, -20f, 20f), Range(rng, -14f, 14f));
-                    }
-
-                    next++;
-                    x += size * 0.85f + Range(rng, 0.03f, 0.22f);
+                    GameObject q = Quad("Hanging", rack, new Vector3(x, top - size / 2f, z), new Vector2(size, size), hanging[next % hanging.Count]);
+                    q.transform.rotation = Quaternion.Euler(0f, Range(rng, -15f, 15f), Range(rng, -9f, 9f));
                 }
             }
-            if (next < hanging.Count) Debug.LogWarning((hanging.Count - next) + " product pictures did not fit on the strings.");
 
             PlaceOnCounter(counterItems, standing, rng);
         }

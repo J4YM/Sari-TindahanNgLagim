@@ -1,5 +1,6 @@
 using Tindahan.Customers;
 using Tindahan.Data;
+using Tindahan.Game;
 using Tindahan.Loc;
 using TMPro;
 using UnityEditor;
@@ -24,10 +25,23 @@ namespace Tindahan.EditorTools
 
         public static void Place(Transform store)
         {
+            SecretBox(store);
+
             var decor = AssetDatabase.LoadAssetAtPath<GameObject>(DecorPrefab);
             if (decor == null) { Debug.LogWarning("Store decorations not found: " + DecorPrefab); return; }
             // InstantiatePrefab (not Instantiate) keeps the link to the prefab, so edits can be applied back.
             PrefabUtility.InstantiatePrefab(decor, store);
+        }
+
+        // The easter egg: a locked cashbox on top of the fridge (the fridge is 1.7 m tall).
+        private static void SecretBox(Transform store)
+        {
+            GameObject root = Load(store, Env + "cashbox3d.glb", out Bounds b);
+            if (root == null) return;
+            root.name = "SecretCashbox";
+            root.transform.localScale = Vector3.one * (0.34f / Mathf.Max(b.size.x, b.size.y, b.size.z));
+            root.transform.SetPositionAndRotation(new Vector3(-3.0f, 1.7f, -2.05f), Quaternion.Euler(0f, 180f, 0f));
+            root.AddComponent<SecretCashbox>();
         }
 
         /// <summary>

@@ -23,11 +23,19 @@ namespace Tindahan.Customers
                 if (s != null) stock.Set(s.tool, s.startingUses);
         }
 
-        /// <summary>Raises anything below its free minimum up to it. Never adds on top of more.</summary>
-        public static void TopUp(SupplyStock stock, IEnumerable<SupplySO> supplies)
+        /// <summary>The free uses for a night with this many customers: the fixed minimum, or more on a busy night.</summary>
+        public static int FreeUses(SupplySO supply, int customerCount) =>
+            Math.Max(supply.freeMinimumUses, (int)Math.Ceiling(customerCount * supply.freeShareOfCustomers));
+
+        /// <summary>Raises anything below tonight's free uses up to them. Never adds on top of more.</summary>
+        public static void TopUp(SupplyStock stock, IEnumerable<SupplySO> supplies, int customerCount = 0)
         {
             foreach (SupplySO s in supplies)
-                if (s != null && stock.Uses(s.tool) < s.freeMinimumUses) stock.Set(s.tool, s.freeMinimumUses);
+            {
+                if (s == null) continue;
+                int free = FreeUses(s, customerCount);
+                if (stock.Uses(s.tool) < free) stock.Set(s.tool, free);
+            }
         }
 
         public static int BasketTotal(IReadOnlyDictionary<SupplySO, int> basket)

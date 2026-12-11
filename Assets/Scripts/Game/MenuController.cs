@@ -9,7 +9,8 @@ namespace Tindahan.Game
     /// <summary>
     /// The main menu: Continue, New Game, How to Play, Journal, Settings, Credits, Quit.
     /// Continue is only enabled when a run is in progress. New Game asks first if that would
-    /// throw a run away. The warning about jumpscares shows first, once per launch.
+    /// throw a run away. On launch the studio intro and then the jumpscare warning show first; the
+    /// warning shows again before a new game.
     /// </summary>
     public class MenuController : MonoBehaviour
     {
@@ -34,7 +35,7 @@ namespace Tindahan.Game
             optionsPanel.SetActive(false);
             ArrangeButtons();
             Refresh();
-            WarningScreen.ShowOnce();
+            IntroScreen.PlayOnce(WarningScreen.ShowOnce);
         }
 
         // Adds How to Play and Credits, turns Options into Settings, and brings the Journal onto the main
@@ -180,7 +181,14 @@ namespace Tindahan.Game
 #endif
         }
 
+        // The warning is shown again before every new game; the run starts when the player continues.
         private void StartNewGame()
+        {
+            confirmPanel.SetActive(false);
+            WarningScreen.Show(BeginNewRun);
+        }
+
+        private void BeginNewRun()
         {
             Tutorial.ResetAll();              // the how-to popups show again
             GameSounds.ResetOneTimeScare();   // a brand-new run gets its one surprise again

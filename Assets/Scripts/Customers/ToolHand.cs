@@ -105,7 +105,7 @@ namespace Tindahan.Customers
             }
             if (target != null && target.Instant) { PutBack(); StartCoroutine(UseInstant(target)); return; }
             if (target != null && target == held) { PutBack(); return; }   // tap the held tool again to put it back (no right-click on phones)
-            if (target != null && target != held) { PutBack(); PickUp(target); return; }
+            if (target != null && target != held) { PutBack(); Activate(target); return; }
             if (IsOverUi()) return;
             UseHeld();
         }
@@ -130,7 +130,7 @@ namespace Tindahan.Customers
         {
             if (p.IsDiary) { if (bestiary != null) bestiary.Open(); }   // the game keeps running behind it
             else if (p.Instant) StartCoroutine(UseInstant(p));
-            else PickUp(p);
+            else if (!Tindahan.Game.RestockPrompt.TryOffer(p.Tool)) PickUp(p);   // run out: offer to buy more
         }
 
         // ---------- picking up / putting back ----------

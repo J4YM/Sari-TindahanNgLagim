@@ -419,6 +419,8 @@ namespace Tindahan.EditorTools
             if (!created) return;
             s.tool = tool; s.nameFil = fil; s.nameEn = en; s.priceCentavos = price;
             s.usesPerPurchase = uses; s.freeMinimumUses = minimum; s.startingUses = starting;
+            // The flashlight is used the most, so busy nights give more free flashes: one per two customers.
+            s.freeShareOfCustomers = tool == DetectTool.Flashlight ? 0.5f : 0f;
             Save(s);
         }
 

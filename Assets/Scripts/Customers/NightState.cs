@@ -25,6 +25,9 @@ namespace Tindahan.Customers
 
         public int IdentifiedCount { get; private set; }
 
+        /// <summary>Buying more of a supply that ran out during tonight.</summary>
+        public NightRestock Restock { get; } = new NightRestock();
+
         // Creatures that left angry because the player refused them without naming them.
         private readonly HashSet<CreatureSO> angry = new HashSet<CreatureSO>();
         public bool IsAngry(CreatureSO creature) => angry.Contains(creature);
@@ -52,6 +55,7 @@ namespace Tindahan.Customers
             AnomaliesCaught = AnomaliesServed = HumansRefused = IdentifiedCount = 0;
             angry.Clear();
             unlocked.Clear();
+            Restock.Reset();
         }
 
         /// <summary>Rule 4: serving an anomaly costs a life.</summary>

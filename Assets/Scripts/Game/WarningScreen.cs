@@ -5,8 +5,8 @@ using UnityEngine.UI;
 namespace Tindahan.Game
 {
     /// <summary>
-    /// The content warning shown once each time the game is started. It shows both languages, because the
-    /// player may not have chosen one yet.
+    /// The content warning, shown when the game is launched (after the studio intro) and again before a new
+    /// game starts. It shows both languages, because the player may not have chosen one yet.
     /// </summary>
     public class WarningScreen : OverlayScreen
     {
@@ -19,8 +19,11 @@ namespace Tindahan.Game
         {
             if (shown) return;
             shown = true;
-            Create<WarningScreen>(null).Build();
+            Show(null);
         }
+
+        /// <summary>Shows the warning; <paramref name="onContinue"/> runs when the player presses Continue.</summary>
+        public static void Show(System.Action onContinue) => Create<WarningScreen>(null, onContinue).Build();
 
         private void Build()
         {
