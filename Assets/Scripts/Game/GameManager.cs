@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Tindahan.Customers;
 using Tindahan.Data;
 using Tindahan.Loc;
@@ -31,6 +32,9 @@ namespace Tindahan.Game
 
         /// <summary>Lives, reputation and cash. Shared by every night of the run.</summary>
         public NightState State { get; } = new NightState();
+
+        /// <summary>Flashlight, garlic and salt uses left. Carried over between nights.</summary>
+        public SupplyStock Supplies { get; } = new SupplyStock();
 
         /// <summary>True only while a run is still being played. A won or lost run cannot be continued.</summary>
         public bool HasActiveRun => Run != null && Run.status == "active";
@@ -107,7 +111,32 @@ namespace Tindahan.Game
         {
             Service.AbandonActiveRuns(Player.player_id);
             Run = Service.StartRun(Player.player_id, mode);
+
+            // A new run gets Lola Sari's starting money and supplies.
+            Run.cash_centavos = SupplyRules.StartingCapitalCentavos;
+            SupplyRules.GiveStarting(Supplies, database.supplies);
+            Service.SavePurchase(Run, SupplyRules.ToSave(Supplies, database.supplies));
+
             LoadStateFromRun();
+        }
+
+        /// <summary>
+        /// Menu "Continue": reads the run again, so a night that was left unfinished starts over with the
+        /// cash, lives and supplies from before it (the same as closing and reopening the game).
+        /// </summary>
+        public void ReloadRun()
+        {
+            Run = Service.LoadLatestRun(Player.player_id);
+            LoadStateFromRun();
+        }
+
+        /// <summary>Buys a basket in the shop and saves it. False if the cash is short.</summary>
+        public bool BuySupplies(IReadOnlyDictionary<SupplySO, int> basket)
+        {
+            if (!SupplyRules.TryBuy(State, Supplies, basket)) return false;
+            Run.cash_centavos = State.CashCentavos;
+            Service.SavePurchase(Run, SupplyRules.ToSave(Supplies, database.supplies));
+            return true;
         }
 
         /// <summary>Playing the Game scene directly (without the menu) still needs a run.</summary>
@@ -122,6 +151,7 @@ namespace Tindahan.Game
             if (Run == null) { State.Reset(SaveService.StartingLives, SaveService.StartingReputation); return; }
 
             State.Restore(Run.lives, Run.reputation, Run.cash_centavos);
+            SupplyRules.Load(Supplies, database.supplies, guid => Service.GetStock(Run.run_id, guid));
 
             var unlocked = new System.Collections.Generic.List<CreatureSO>();
             foreach (string guid in Service.GetUnlockedCreatureGuids(Player.player_id))

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Tindahan.Customers;
 using Tindahan.Data;
+using Tindahan.Save;
 using UnityEditor;
 using UnityEngine;
 
@@ -46,6 +47,38 @@ namespace Tindahan.Tests
             var basket = new Dictionary<SupplySO, int> { { a, countA } };
             if (b != null) basket.Add(b, countB);
             return basket;
+        }
+
+        // ---- saving (an in-memory database) ----
+
+        [Test]
+        public void SavePurchase_StoresCashAndUsesTogether()
+        {
+            using (var service = new SaveService(":memory:"))
+            {
+                RunRow run = service.StartRun(service.GetOrCreatePlayer("pc", "fil").player_id);
+                run.cash_centavos = 6000;
+                service.SavePurchase(run, new Dictionary<string, int> { { battery.Guid, 4 } });
+
+                Assert.AreEqual(6000, service.GetRun(run.run_id).cash_centavos);
+                Assert.AreEqual(4, service.GetStock(run.run_id, battery.Guid));
+            }
+        }
+
+        [Test]
+        public void EndNight_SavesUsesLeft_AndTheyReload()
+        {
+            using (var service = new SaveService(":memory:"))
+            {
+                RunRow run = service.StartRun(service.GetOrCreatePlayer("pc", "fil").player_id);
+                NightResultRow night = service.StartNight(run.run_id, "night");
+                stock.Set(DetectTool.Flashlight, 3);
+                service.EndNight(night, run, SupplyRules.ToSave(stock, new[] { battery }));
+
+                var loaded = new SupplyStock();
+                SupplyRules.Load(loaded, new[] { battery }, guid => service.GetStock(run.run_id, guid));
+                Assert.AreEqual(3, loaded.Uses(DetectTool.Flashlight));
+            }
         }
 
         // ---- the assets in the project ----

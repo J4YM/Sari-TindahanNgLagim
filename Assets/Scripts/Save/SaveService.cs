@@ -98,14 +98,34 @@ namespace Tindahan.Save
             return result;
         }
 
-        /// <summary>Closes the night: writes its totals and the run's cash, lives and reputation, together.</summary>
-        public void EndNight(NightResultRow result, RunRow run)
+        /// <summary>
+        /// Closes the night: writes its totals, the run's cash, lives and reputation, and the supplies
+        /// left (supply GUID and uses), all together.
+        /// </summary>
+        public void EndNight(NightResultRow result, RunRow run, IReadOnlyDictionary<string, int> usesByGuid = null)
         {
             db.RunInTransaction(() =>
             {
                 db.Update(result);
                 db.Update(run);
+                SetStocks(run.run_id, usesByGuid);
             });
+        }
+
+        /// <summary>A purchase in the shop: the new cash and the new supplies are saved together or not at all.</summary>
+        public void SavePurchase(RunRow run, IReadOnlyDictionary<string, int> usesByGuid)
+        {
+            db.RunInTransaction(() =>
+            {
+                db.Update(run);
+                SetStocks(run.run_id, usesByGuid);
+            });
+        }
+
+        private void SetStocks(int runId, IReadOnlyDictionary<string, int> usesByGuid)
+        {
+            if (usesByGuid == null) return;
+            foreach (var pair in usesByGuid) SetStock(runId, pair.Key, pair.Value);
         }
 
         // ---------------------------------------------------------------- visits and sales

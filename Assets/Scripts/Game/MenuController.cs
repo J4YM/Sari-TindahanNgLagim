@@ -134,7 +134,11 @@ namespace Tindahan.Game
                 : "";
         }
 
-        public void OnContinuePressed() => SceneManager.LoadScene(SceneNames.Game);
+        public void OnContinuePressed()
+        {
+            GameManager.Instance.ReloadRun();
+            SceneManager.LoadScene(SceneNames.Game);
+        }
 
         public void OnNewGamePressed()
         {

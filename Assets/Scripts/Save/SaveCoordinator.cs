@@ -159,7 +159,8 @@ namespace Tindahan.Save
                 Run.lives = s.Lives;
             }
 
-            Service.EndNight(result, Run);
+            GameManager gm = GameManager.Instance;   // null in a test scene: no supplies to save
+            Service.EndNight(result, Run, gm != null ? SupplyRules.ToSave(gm.Supplies, gm.Database.supplies) : null);
 
             NightResultRow closed = result;
             result = null;
