@@ -122,3 +122,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 67fb459aad9e8044cbe53b701490f6c1, type: 2}
   - {fileID: 11400000, guid: 4cfdc565ea5aa4d409244640ca24b088, type: 2}
   dialogueLines: []
+  supplies:
+  - {fileID: 11400000, guid: e17727655facbb544ac68faa1f6795cb, type: 2}
+  - {fileID: 11400000, guid: 1cb384a7375a95c49aa3355e72c83176, type: 2}
+  - {fileID: 11400000, guid: 3a0eec830d654c142ac5dfdaa29579fd, type: 2}

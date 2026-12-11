@@ -21,6 +21,7 @@ namespace Tindahan.Data
         public List<ArchetypeSO> archetypes = new List<ArchetypeSO>();
         public List<CustomerTemplateSO> customerTemplates = new List<CustomerTemplateSO>();
         public List<DialogueLineSO> dialogueLines = new List<DialogueLineSO>();
+        public List<SupplySO> supplies = new List<SupplySO>();
 
         // Built on first lookup. Not saved.
         private Dictionary<string, ContentSO> byGuid;
@@ -39,7 +40,7 @@ namespace Tindahan.Data
         {
             byGuid = new Dictionary<string, ContentSO>();
             Add(categories); Add(products); Add(denominations); Add(nights); Add(endings);
-            Add(tells); Add(creatures); Add(archetypes); Add(customerTemplates); Add(dialogueLines);
+            Add(tells); Add(creatures); Add(archetypes); Add(customerTemplates); Add(dialogueLines); Add(supplies);
         }
 
         private void Add<T>(List<T> list) where T : ContentSO
@@ -71,7 +72,7 @@ namespace Tindahan.Data
         {
             Collect(categories); Collect(products); Collect(denominations); Collect(nights);
             Collect(endings); Collect(tells); Collect(creatures); Collect(archetypes);
-            Collect(customerTemplates); Collect(dialogueLines);
+            Collect(customerTemplates); Collect(dialogueLines); Collect(supplies);
             byGuid = null;
             UnityEditor.EditorUtility.SetDirty(this);
             Debug.Log("ContentDatabase: collected all content.", this);

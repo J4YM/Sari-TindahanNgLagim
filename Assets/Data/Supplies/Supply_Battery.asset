@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec70cd94f7049484cabccdf9d60605cb, type: 3}
+  m_Name: Supply_Battery
+  m_EditorClassIdentifier: 
+  guid: ae54f8b7b9724e6aa599f987a0d0e7e4
+  tool: 2
+  nameFil: Baterya
+  nameEn: Battery
+  priceCentavos: 1500
+  usesPerPurchase: 2
+  freeMinimumUses: 2
+  startingUses: 2

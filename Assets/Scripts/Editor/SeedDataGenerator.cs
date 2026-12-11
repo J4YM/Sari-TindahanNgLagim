@@ -36,6 +36,7 @@ namespace Tindahan.EditorTools
             MakeTemplates();
             MakeNights();
             MakeEndings();
+            MakeSupplies();
 
             AssetDatabase.SaveAssets();
             BuildDatabase();
@@ -401,6 +402,26 @@ namespace Tindahan.EditorTools
             Save(e);
         }
 
+        // ---------------------------------------------------------------- supplies (the shop before a night)
+
+        private static void MakeSupplies()
+        {
+            // key, tool, Filipino, English, price (centavos), uses per purchase, free minimum, new run starts with
+            AddSupply("Battery", DetectTool.Flashlight, "Baterya", "Battery", 1500, 2, 2, 2);
+            AddSupply("Garlic", DetectTool.Garlic, "Bawang", "Garlic", 500, 1, 1, 2);
+            AddSupply("Salt", DetectTool.Salt, "Asin", "Salt", 1000, 2, 1, 2);
+        }
+
+        private static void AddSupply(string key, DetectTool tool, string fil, string en,
+            int price, int uses, int minimum, int starting)
+        {
+            SupplySO s = GetOrCreate<SupplySO>(Root + "/Supplies", "Supply_" + key, out bool created);
+            if (!created) return;
+            s.tool = tool; s.nameFil = fil; s.nameEn = en; s.priceCentavos = price;
+            s.usesPerPurchase = uses; s.freeMinimumUses = minimum; s.startingUses = starting;
+            Save(s);
+        }
+
         // ---------------------------------------------------------------- database
 
         private static void BuildDatabase()
@@ -414,7 +435,7 @@ namespace Tindahan.EditorTools
             }
             Fill(db.categories); Fill(db.products); Fill(db.denominations); Fill(db.nights);
             Fill(db.endings); Fill(db.tells); Fill(db.creatures); Fill(db.archetypes);
-            Fill(db.customerTemplates); Fill(db.dialogueLines);
+            Fill(db.customerTemplates); Fill(db.dialogueLines); Fill(db.supplies);
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();
         }
