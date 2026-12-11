@@ -16,7 +16,7 @@ MonoBehaviour:
   nightNo: 5
   startHour: 22
   endHour: 29
-  customerCount: 8
+  customerCount: 12
   anomalyRatio: 0.55
   maxItemsPerOrder: 5
   mathMode: 3

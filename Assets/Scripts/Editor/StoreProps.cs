@@ -9,64 +9,25 @@ using UnityEngine.Rendering;
 namespace Tindahan.EditorTools
 {
     /// <summary>
-    /// Places the 3D props (.glb files) in and around the store. Called by StoreBuilder.
-    /// Move or resize a prop by editing its line here, then run Tindahan > Build Game Scene again.
-    /// Props have no colliders and cast no shadows, to stay cheap on phones.
+    /// Places the decorations in and around the store, and builds Berto's tool tray. Called by StoreBuilder.
+    ///
+    /// The decorations (furniture, counter items, street, palm trees, signs) are one prefab:
+    /// Assets/Prefabs/StoreDecor.prefab. To change them, either open the prefab, or edit "Store/StoreDecor"
+    /// in the Game scene and choose Overrides > Apply All. Changes that are not applied to the prefab
+    /// (including new objects placed outside StoreDecor) are lost on the next Tindahan > Build Game Scene.
     /// </summary>
     public static class StoreProps
     {
         private const string Env = "Assets/Art/Environment/";
-        private const string Prop = "Assets/Art/Props/";
         private const string Goods = "Assets/Art/Products3D/";
-        private const string Plant = "Assets/Art/Vegetation/";
+        private const string DecorPrefab = "Assets/Prefabs/StoreDecor.prefab";
 
-        /// <param name="counterTop">Height of the counter surface.</param>
-        public static void Place(Transform store, float counterTop)
+        public static void Place(Transform store)
         {
-            var props = new GameObject("Props").transform;
-            props.SetParent(store, false);
-
-            // Arguments: file, position of the bottom centre, size of the LONGEST side (m), turn (degrees).
-
-            // --- along the back wall ---
-            Model(props, Env + "ref3d.glb",               new Vector3(-3.0f, 0f, -2.1f),  1.7f, 180f);
-            Model(props, Env + "shelves3d.glb",           new Vector3(-1.55f, 0f, -2.2f), 2.0f, 180f);
-            Model(props, Env + "shelves3d.glb",           new Vector3(0.15f, 0f, -2.2f),  2.0f, 180f);
-            Model(props, Env + "altar3d.glb",             new Vector3(1.75f, 0f, -2.1f),  1.2f, 90f);
-            Model(props, Env + "emptybottlescrate3d.glb", new Vector3(2.9f, 0f, -2.1f),   0.6f, 270f);
-            Model(props, Env + "wallclock3d.glb",         new Vector3(1.75f, 1.9f, -2.33f), 0.4f, 180f);
-            Model(props, Env + "electricfan3d.glb",       new Vector3(-3.0f, 1.72f, -2.1f), 0.45f, 180f);
-
-            // --- on the counter (the middle stays clear for the pass-through hole) ---
-            Model(props, Env + "cashbox3d.glb",           new Vector3(-0.55f, counterTop, 0.40f), 0.30f, 180f);
-            Model(props, Env + "candyjar3d.glb",          new Vector3(-1.40f, counterTop, 0.42f), 0.28f, 0f);
-            Model(props, Env + "radio3d.glb",             new Vector3(1.38f, counterTop, 0.45f),  0.28f, 180f);
-            Model(props, Goods + "ketchup3d.glb",         new Vector3(-0.78f, counterTop, 0.50f), 0.22f, 0f);
-            Model(props, Goods + "sardins3d.glb",         new Vector3(0.80f, counterTop, 0.50f),  0.11f, 0f);
-            // A small stack of stock to sell (these replace the flat Young Stunna pictures).
-            Model(props, Goods + "sardins3d.glb",         new Vector3(-1.16f, counterTop, 0.36f), 0.14f, 0f);
-            Model(props, Goods + "sardins3d.glb",         new Vector3(-1.02f, counterTop, 0.39f), 0.14f, 0f);
-
-            // --- outside, seen through the grille. The customer stands at (0, 0, 1.8). ---
-            Model(props, Prop + "straydog3d.glb",         new Vector3(-1.5f, 0f, 3.2f), 0.9f, 120f);
-            Model(props, Prop + "neigborhouse3d.glb",     new Vector3(2.2f, 0f, 6.3f),  3.6f, 180f);
-            Model(props, Env + "eletricpost3d.glb",       new Vector3(-2.4f, 0f, 4.6f), 5.0f, 0f);
-            Model(props, Env + "streetlight3d.glb",       new Vector3(3.0f, 0f, 4.2f),  4.0f, -90f);
-            Model(props, Plant + "acaciatree3d.glb",      new Vector3(-3.8f, 0f, 6.6f), 5.0f, 0f);
-            Model(props, Plant + "bananatree3d.glb",      new Vector3(-0.9f, 0f, 6.2f), 2.4f, 0f);
-
-            // --- the "Bawal Umutang" sign, on the inside wall right of the window ---
-            Texture2D sign = ArtImport.MakeQuadTexture(Prop + "signBawalUmutang.png", 512);
-            if (sign == null) return;
-            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = "SignBawalUmutang";
-            quad.transform.SetParent(props, false);
-            quad.transform.position = new Vector3(1.95f, 1.65f, 0.595f);   // just in front of the wall
-            quad.transform.localScale = new Vector3(0.7f, 0.7f * sign.height / sign.width, 1f);
-            Object.DestroyImmediate(quad.GetComponent<Collider>());
-            var r = quad.GetComponent<Renderer>();
-            r.sharedMaterial = ArtImport.MakeMaterial("Store_Sign", Color.white, sign, cutout: true);
-            r.shadowCastingMode = ShadowCastingMode.Off;
+            var decor = AssetDatabase.LoadAssetAtPath<GameObject>(DecorPrefab);
+            if (decor == null) { Debug.LogWarning("Store decorations not found: " + DecorPrefab); return; }
+            // InstantiatePrefab (not Instantiate) keeps the link to the prefab, so edits can be applied back.
+            PrefabUtility.InstantiatePrefab(decor, store);
         }
 
         /// <summary>
@@ -204,15 +165,6 @@ namespace Tindahan.EditorTools
             box.size = Vector3.Max(b.size * 1.4f, Vector3.one * (0.075f / s));   // at least 7.5 cm: easy to hit with a thumb
             AddPickup(root, tool, false, false);
             AddLabel(tray, pos, labelKey, fallback);
-        }
-
-        /// <summary>Adds a model, scaled so its longest side is `length` meters, standing on `bottom`.</summary>
-        private static void Model(Transform parent, string path, Vector3 bottom, float length, float yaw)
-        {
-            GameObject root = Load(parent, path, out Bounds b);
-            if (root == null) return;
-            root.transform.localScale = Vector3.one * (length / Mathf.Max(b.size.x, b.size.y, b.size.z));
-            root.transform.SetPositionAndRotation(bottom, Quaternion.Euler(0f, yaw, 0f));
         }
 
         /// <summary>

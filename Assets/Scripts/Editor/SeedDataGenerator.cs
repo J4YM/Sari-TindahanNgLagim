@@ -355,16 +355,16 @@ namespace Tindahan.EditorTools
             AddNight(1, 4, 0.40f, 2, MathMode.Add, false, 3, false, "NoReflection",
                 "Tingnan ang salamin. Huwag pagbilhan ang walang repleksyon.",
                 "Check the mirror. Never sell to someone with no reflection.");
-            AddNight(2, 5, 0.45f, 3, MathMode.Multiply, false, 3, false, "NoShadow",
+            AddNight(2, 6, 0.45f, 3, MathMode.Multiply, false, 3, false, "NoShadow",
                 "Huwag pagbilhan ang walang anino. Suriin din ang pera.",
                 "Never sell to someone with no shadow. Check the money too.");
-            AddNight(3, 6, 0.50f, 4, MathMode.Tingi, false, 2, false, "SaltFlinch",
+            AddNight(3, 8, 0.50f, 4, MathMode.Tingi, false, 2, false, "SaltFlinch",
                 "May asin at bawang sa ilalim ng counter. Subukan sila.",
                 "Salt and garlic are under the counter. Try them.");
-            AddNight(4, 7, 0.55f, 4, MathMode.Mixed, true, 2, true, "HoofShadow",
+            AddNight(4, 10, 0.55f, 4, MathMode.Mixed, true, 2, true, "HoofShadow",
                 "Kilalanin ang bisita. Ang maling panlaban ay hindi aalis.",
                 "Name your visitor. The wrong counter will not make it leave.");
-            AddNight(5, 8, 0.55f, 5, MathMode.Mixed, true, 2, true, null,
+            AddNight(5, 12, 0.55f, 5, MathMode.Mixed, true, 2, true, null,
                 "Huwag magtiwala sa kahit sino.",
                 "Trust no one.");
         }

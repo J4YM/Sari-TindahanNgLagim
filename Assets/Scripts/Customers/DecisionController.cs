@@ -16,7 +16,7 @@ namespace Tindahan.Customers
     ///                        Night 3+: naming it right (Kilalanin) unlocks it and pays a bonus;
     ///                        a wrong or skipped name sends it away angry.
     ///   id_required night, creature has a counter: refusing is not enough. It stays until the
-    ///                        player uses the counter, and attacks if patience runs out first.
+    ///                        player uses the counter. If they have none left, it attacks (CounterController).
     ///   human times out   -> reputation - 1
     /// </summary>
     public class DecisionController : MonoBehaviour
@@ -226,15 +226,23 @@ namespace Tindahan.Customers
             // A creature that was refused without its counter attacks when patience runs out.
             if (c.IsMonster && c.RefusalPending)
             {
-                State.MonsterAttack();
-                MonsterAttacked?.Invoke(c.Template.creature);
-                Finish(c, Decision.TimedOut, null, true);
-                if (State.IsGameOver) EndGame(c);
+                CreatureAttacks(c);
                 return;
             }
 
             if (!c.IsMonster) State.TimedOutHuman();
             Finish(c, Decision.TimedOut, null);
+        }
+
+        /// <summary>A refused creature that was not driven away attacks: the player loses a life.</summary>
+        public void CreatureAttacks(Customer c)
+        {
+            if (c == null || !c.RefusalPending) return;
+            c.RefusalPending = false;
+            State.MonsterAttack();
+            MonsterAttacked?.Invoke(c.Template.creature);
+            Finish(c, Decision.TimedOut, null, true);
+            if (State.IsGameOver) EndGame(c);
         }
 
         // ---- helpers ----

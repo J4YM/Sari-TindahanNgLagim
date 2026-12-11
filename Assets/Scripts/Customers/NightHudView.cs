@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using Tindahan.Data;
 using Tindahan.Bestiary;
@@ -9,8 +7,9 @@ using UnityEngine;
 namespace Tindahan.Customers
 {
     /// <summary>
-    /// Plain on-screen readout for a night: lives, reputation, cash, the customer, patience,
-    /// what the tools found, and the outcome of each visit. Contains no game rules, it only displays.
+    /// Plain on-screen readout for a night: lives, reputation, cash and the clock. Things the player needs
+    /// to be told (clues, hints, "it will not leave") are typed in the box at the bottom (see Narrator).
+    /// Contains no game rules, it only displays.
     /// </summary>
     public class NightHudView : MonoBehaviour
     {
@@ -18,16 +17,12 @@ namespace Tindahan.Customers
         [SerializeField] private DecisionController decisions;
         [SerializeField] private InspectionTools tools;
         [SerializeField, Tooltip("Optional: shows hints.")] private KutobHintService hints;
-        [SerializeField, Tooltip("Optional: shows counters.")] private CounterController counters;
 
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private TMP_Text customerText;
         [SerializeField] private TMP_Text suppliesText;
         [SerializeField] private TMP_Text logText;
         [SerializeField] private TMP_Text endText;
-        [SerializeField, Min(1)] private int maxLogLines = 9;
-
-        private readonly List<string> log = new List<string>();
         private float refreshTimer;
 
         private void OnEnable()
@@ -36,15 +31,12 @@ namespace Tindahan.Customers
             spawner.NightFinished += OnNightFinished;
             spawner.NightStarted += OnNightStarted;
             tools.ToolUsed += OnToolUsed;
-            decisions.VisitFinished += OnVisitFinished;
-            decisions.MonsterAttacked += OnMonsterAttacked;
             decisions.GameOver += OnGameOver;
-            decisions.Identified += OnIdentified;
-            decisions.CreatureLeftAngry += OnLeftAngry;
             decisions.CreatureStays += OnCreatureStays;
             if (hints != null) { hints.HintGiven += OnHint; hints.OutOfHints += OnOutOfHints; }
-            if (counters != null) counters.CounterApplied += OnCounter;
             if (endText != null) endText.text = "";
+            // The running list of what happened (top left) is not shown: the jumpscare and the hearts say enough.
+            if (logText != null) logText.gameObject.SetActive(false);
         }
 
         private void OnDisable()
@@ -53,14 +45,9 @@ namespace Tindahan.Customers
             spawner.NightFinished -= OnNightFinished;
             spawner.NightStarted -= OnNightStarted;
             tools.ToolUsed -= OnToolUsed;
-            decisions.VisitFinished -= OnVisitFinished;
-            decisions.MonsterAttacked -= OnMonsterAttacked;
             decisions.GameOver -= OnGameOver;
-            decisions.Identified -= OnIdentified;
-            decisions.CreatureLeftAngry -= OnLeftAngry;
             decisions.CreatureStays -= OnCreatureStays;
             if (hints != null) { hints.HintGiven -= OnHint; hints.OutOfHints -= OnOutOfHints; }
-            if (counters != null) counters.CounterApplied -= OnCounter;
         }
 
         // Refresh the numbers a few times a second (cheaper than every frame, good for phones).
@@ -123,18 +110,14 @@ namespace Tindahan.Customers
             if (customerText != null) customerText.gameObject.SetActive(false);
         }
 
-        // ---- event handlers: each adds a line to the log, in the current language ----
+        // ---- event handlers ----
 
-        private void OnCustomerArrived(Customer c)
-        {
-            log.Clear();   // (no "Arrived: ..." line: the description gave the monsters away)
-            RefreshStatus();
-        }
+        private void OnCustomerArrived(Customer c) => RefreshStatus();
 
         private void OnToolUsed(InspectionResult r)
         {
             string tool = BestiaryText.ToolLabel(r.Tool);
-            if (!r.WasUsed) { AddLine(UiText.Get(K.LogToolNoSupply, tool)); return; }
+            if (!r.WasUsed) { Tindahan.Game.Narrator.Say(UiText.Get(K.LogToolNoSupply, tool)); return; }
 
             // What the player noticed is told in the typed box at the bottom of the screen (see Narrator),
             // so a clue that has no animation of its own is still explained.
@@ -150,32 +133,8 @@ namespace Tindahan.Customers
             Tindahan.Game.Narrator.Say(string.Join(" ", lines));
         }
 
-        private void OnVisitFinished(VisitRecord v)
-        {
-            string key = VisitKey(v);
-            if (key != null) AddLine(UiText.Get(key));   // null = say nothing (the jumpscare already tells the player)
-        }
-
-        // Which log text describes how a visit ended.
-        private static string VisitKey(VisitRecord v)
-        {
-            switch (v.Decision)
-            {
-                case Decision.Served: return v.WasAnomaly ? null : K.LogServedHuman;   // selling to a monster: the jumpscare says it all
-                case Decision.Refused: return v.WasAnomaly ? K.LogRefusedMonster : K.LogRefusedHuman;
-                case Decision.Fled: return K.LogKidFled;
-                default: return v.WasAnomaly ? null : K.LogTimedOutHuman;
-            }
-        }
-
-        private void OnMonsterAttacked(CreatureSO creature) =>
-            AddLine("<color=#ff4040>" + UiText.Get(K.LogAttack, creature.creatureName) + "</color>");
-
-
         private void OnNightStarted()
         {
-            log.Clear();
-            if (logText != null) logText.text = "";
             if (endText != null) endText.text = "";
         }
 
@@ -186,33 +145,14 @@ namespace Tindahan.Customers
                                       s.AnomaliesCaught, s.AnomaliesServed, s.HumansRefused);
         }
 
-        private void OnIdentified(CreatureSO creature, int bonus) =>
-            AddLine("<color=#80ff80>" + UiText.Get(K.LogIdentified, creature.creatureName, Money.Format(bonus)) + "</color>");
-
-        private void OnLeftAngry(CreatureSO creature) =>
-            AddLine("<color=#ffb060>" + UiText.Get(K.LogAngry, creature.creatureName) + "</color>");
-
         private void OnCreatureStays(CreatureSO creature) =>
-            AddLine("<color=#ff4040>" + UiText.Get(K.LogStays) + "</color>");
-
-        private void OnCounter(CreatureSO creature) =>
-            AddLine("<color=#80ff80>" + UiText.Get(K.LogCounterWorked) + "</color>");
+            Tindahan.Game.Narrator.Say(UiText.Get(K.LogStays));
 
         private void OnHint(string text, DetectTool tool) =>
-            AddLine("<color=#80c0ff>" + UiText.Get(K.LogHint, hints.Remaining, text) + "</color>");
+            Tindahan.Game.Narrator.Say(UiText.Get(K.LogHint, hints.Remaining, text));
 
-        private void OnOutOfHints() => AddLine(UiText.Get(K.LogNoHints));
+        private void OnOutOfHints() => Tindahan.Game.Narrator.Say(UiText.Get(K.LogNoHints));
 
         private void OnGameOver() => endText.text = UiText.Get(K.HudGameOver);
-
-        private void AddLine(string line)
-        {
-            log.Add(line);
-            if (log.Count > maxLogLines) log.RemoveAt(0);
-
-            var sb = new StringBuilder();
-            foreach (string l in log) sb.AppendLine(l);
-            logText.text = sb.ToString();
-        }
     }
 }

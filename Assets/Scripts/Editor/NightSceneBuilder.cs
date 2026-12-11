@@ -125,7 +125,6 @@ namespace Tindahan.EditorTools
             RegisterSceneBuilder.SetRef(nightHud, "decisions", decisions);
             RegisterSceneBuilder.SetRef(nightHud, "tools", tools);
             RegisterSceneBuilder.SetRef(nightHud, "hints", hints);
-            RegisterSceneBuilder.SetRef(nightHud, "counters", counters);
             RegisterSceneBuilder.SetRef(nightHud, "statusText", status);
             RegisterSceneBuilder.SetRef(nightHud, "hearts", heartsView);
             RegisterSceneBuilder.SetRef(nightHud, "customerText", customer);

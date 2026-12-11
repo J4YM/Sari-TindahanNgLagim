@@ -124,7 +124,7 @@ namespace Tindahan.EditorTools
 
             HangProducts(store, wire, wood);
             StoreSky.Build(store, cam);            // night sky, moon and stars outside
-            StoreProps.Place(store, counterTop);   // shelves, furniture, counter items and the street outside
+            StoreProps.Place(store);               // shelves, furniture, counter items, trees and the street outside
 
             // --- outside: the street the customers stand on ---
             StoreGround.Build(store, street);   // apron, road, soil and the distant treeline
@@ -209,8 +209,8 @@ namespace Tindahan.EditorTools
         /// </summary>
         private static readonly string[] StandingProducts = { "PUKE" };
 
-        /// <summary>Pictures not shown in the store because a 3D model replaces them (see StoreProps.Place).</summary>
-        private static readonly string[] ReplacedBy3D = { "YOUNG STUNNA" };
+        /// <summary>Product pictures that are not shown in the store.</summary>
+        private static readonly string[] NotShown = { "YOUNG STUNNA", "PUKE" };
 
         // A tilted string: its height at a given x.
         private struct HangString
@@ -260,7 +260,7 @@ namespace Tindahan.EditorTools
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 string name = System.IO.Path.GetFileNameWithoutExtension(path);
-                if (System.Array.IndexOf(ReplacedBy3D, name) >= 0) continue;
+                if (System.Array.IndexOf(NotShown, name) >= 0) continue;
                 Texture2D tex = ArtImport.MakeQuadTexture(path, 256);
                 Material mat = ArtImport.MakeMaterial("Product_" + name.Replace(" ", ""), Color.white, tex, cutout: true, twoSided: true);
                 if (System.Array.IndexOf(StandingProducts, name) >= 0) standing.Add(mat); else hanging.Add(mat);
