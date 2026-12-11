@@ -43,8 +43,8 @@ namespace Tindahan.Game
             ["flashlight"] = new Tip
             {
                 TitleFil = "Flashlight", TitleEn = "Flashlight",
-                TextFil = "Kunin ang flashlight, tapos pindutin ulit para ilawan ang customer. Bantayan ang kanyang mga mata: may mga nilalang na kumikinang sa dilim.",
-                TextEn = "Pick up the flashlight, then click again to shine it on the customer. Watch their eyes: some creatures glow in the dark."
+                TextFil = "Kunin ang flashlight, tapos pindutin ulit para ilawan ang customer. Bantayan ang kanyang mga mata: may mga nilalang na kumikinang sa dilim.\n\nAng isang baterya ay 2 gamit. Bumili bago ang gabi.",
+                TextEn = "Pick up the flashlight, then click again to shine it on the customer. Watch their eyes: some creatures glow in the dark.\n\nOne battery is 2 uses. Buy more before a night."
             },
             ["mirror"] = new Tip
             {
@@ -55,14 +55,14 @@ namespace Tindahan.Game
             ["garlic"] = new Tip
             {
                 TitleFil = "Bawang", TitleEn = "Garlic",
-                TextFil = "Kunin ang bawang, tapos iabot sa customer. May mga nilalang na uurong o manginginig.\n\nLimitado ang bawang mo.",
-                TextEn = "Pick up the garlic, then hold it out to the customer. Some creatures will recoil or shudder.\n\nYour garlic is limited."
+                TextFil = "Kunin ang bawang, tapos iabot sa customer. May mga nilalang na uurong o manginginig.\n\nBumili ng bawang bago ang gabi; ang matitira ay dadalhin sa susunod.",
+                TextEn = "Pick up the garlic, then hold it out to the customer. Some creatures will recoil or shudder.\n\nBuy more garlic before a night; leftovers carry over."
             },
             ["salt"] = new Tip
             {
                 TitleFil = "Asin", TitleEn = "Salt",
-                TextFil = "Kunin ang asin, tapos ibuwal sa harap ng customer. May mga nilalang na iiwas o masasaktan.\n\nLimitado ang asin mo.",
-                TextEn = "Pick up the salt, then shake it toward the customer. Some creatures will flinch away.\n\nYour salt is limited."
+                TextFil = "Kunin ang asin, tapos ibuwal sa harap ng customer. May mga nilalang na iiwas o masasaktan.\n\nBumili ng asin bago ang gabi; ang matitira ay dadalhin sa susunod.",
+                TextEn = "Pick up the salt, then shake it toward the customer. Some creatures will flinch away.\n\nBuy more salt before a night; leftovers carry over."
             },
             ["money"] = new Tip
             {

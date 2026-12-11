@@ -49,8 +49,8 @@ namespace Tindahan.Game
             new Section
             {
                 TitleFil = "Mga Kagamitan", TitleEn = "Your Tools",
-                TextFil = "Flashlight: ilawan ang mga mata.\nSalamin: walang repleksyon, hindi tao.\nBawang at asin: may mga uurong. Limitado bawat gabi.\nLente: suriin ang perang ibinayad.\nTali ng bumbilya: tingnan ang anino.\nBaliktad na damit: panlaban sa ilang nilalang.\n\nMahalaga rin ang pakikinig: may mga halimaw na may sariling tunog.",
-                TextEn = "Flashlight: light up their eyes.\nMirror: no reflection means not human.\nGarlic and salt: some creatures recoil. Limited each night.\nLens: check the money they paid with.\nBulb cord: check their shadow.\nInside-out shirt: a counter to some creatures.\n\nListen too: some monsters make sounds of their own."
+                TextFil = "Flashlight: ilawan ang mga mata.\nSalamin: walang repleksyon, hindi tao.\nBawang at asin: may mga uurong.\nLente: suriin ang perang ibinayad.\nTali ng bumbilya: tingnan ang anino.\nBaliktad na damit: panlaban sa ilang nilalang.\n\nNauubos ang flashlight, bawang at asin. Bumili bago ang gabi (2 gamit ang isang baterya); ang matitira ay dadalhin sa susunod.\n\nMahalaga rin ang pakikinig: may mga halimaw na may sariling tunog.",
+                TextEn = "Flashlight: light up their eyes.\nMirror: no reflection means not human.\nGarlic and salt: some creatures recoil.\nLens: check the money they paid with.\nBulb cord: check their shadow.\nInside-out shirt: a counter to some creatures.\n\nThe flashlight, garlic and salt run out. Buy more before a night (one battery is 2 uses); leftovers carry over.\n\nListen too: some monsters make sounds of their own."
             },
             new Section
             {

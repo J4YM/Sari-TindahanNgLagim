@@ -147,17 +147,17 @@ namespace Tindahan.Game
                 "Kung sa tingin mo ay halimaw, huwag pagbilhan. Hulaan kung anong nilalang ito.",
                 "If you think it is a monster, do not sell. Name the creature you think it is.");
             Add(() => Tool(DetectTool.Flashlight), "Flashlight", "Flashlight",
-                "Pindutin para kunin, pindutin ulit para ilawan ang mamimili. May mga matang kumikinang.",
-                "Tap to pick it up, tap again to shine it on the customer. Some eyes glow.");
+                "Pindutin para kunin, pindutin ulit para ilawan ang mamimili. May mga matang kumikinang. Ang isang baterya ay 2 gamit.",
+                "Tap to pick it up, tap again to shine it on the customer. Some eyes glow. One battery is 2 uses.");
             Add(() => Tool(DetectTool.Mirror), "Salamin", "Mirror",
                 "Tatalikod ka para makita ang mamimili sa salamin. Walang repleksyon? Hindi siya tao.",
                 "You turn around to see the customer in the glass. No reflection? Not human.");
             Add(() => Tool(DetectTool.Garlic), "Bawang", "Garlic",
-                "Iabot sa mamimili. May mga uurong. Limitado ito bawat gabi.",
-                "Hold it out to the customer. Some will recoil. You only have a few each night.");
+                "Iabot sa mamimili. May mga uurong. Bumili ng dagdag bago ang gabi.",
+                "Hold it out to the customer. Some will recoil. Buy more before a night.");
             Add(() => Tool(DetectTool.Salt), "Asin", "Salt",
-                "Ibuwal sa harap ng mamimili. May mga iiwas. Limitado rin.",
-                "Shake it toward the customer. Some will flinch. It is limited too.");
+                "Ibuwal sa harap ng mamimili. May mga iiwas. Nauubos din.",
+                "Shake it toward the customer. Some will flinch. It runs out too.");
             Add(() => Tool(DetectTool.MoneyCheck), "Lente sa Pera", "Money Lens",
                 "Suriin ang ibinayad. Ang lumang barya ay masamang palatandaan.",
                 "Check what they paid with. An old coin is a bad sign.");
