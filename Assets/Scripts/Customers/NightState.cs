@@ -78,6 +78,17 @@ namespace Tindahan.Customers
             IdentifiedCount++;
         }
 
+        /// <summary>
+        /// Pays for something in the shop. False (and nothing changes) if the cash is short.
+        /// Buying nothing always works, even when wrong change has left the cash below zero.
+        /// </summary>
+        public bool TrySpend(int centavos)
+        {
+            if (centavos > 0 && CashCentavos < centavos) return false;
+            CashCentavos -= centavos;
+            return true;
+        }
+
         /// <summary>The creature left angry and may come back on a later night.</summary>
         public void MarkAngry(CreatureSO creature) { if (creature != null) angry.Add(creature); }
 
