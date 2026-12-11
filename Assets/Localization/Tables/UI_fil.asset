@@ -719,6 +719,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6235838448500211899
+  - m_Id: 14436927230464000
+    m_Localized: Bumili ng pangontra
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14436927243046912
+    m_Localized: 'Pera: {0}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14436927243046913
+    m_Localized: '{0}  {1}  (gamit: {2})'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14436927243046914
+    m_Localized: 'Natitirang gamit: {0}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14436927243046915
+    m_Localized: 'Kabuuan: {0}   Matitira: {1}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
+  - m_Id: 14436927243046916
+    m_Localized: Buksan ang tindahan
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211899
   references:
     version: 2
     RefIds:
@@ -863,3 +893,9 @@ MonoBehaviour:
         - id: 9432497120628736
         - id: 9432497120628737
         - id: 14436515618246656
+        - id: 14436927230464000
+        - id: 14436927243046912
+        - id: 14436927243046913
+        - id: 14436927243046914
+        - id: 14436927243046915
+        - id: 14436927243046916

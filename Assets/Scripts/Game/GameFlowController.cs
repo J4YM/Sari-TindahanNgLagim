@@ -119,6 +119,22 @@ namespace Tindahan.Game
             // Lola Sari's cupboard: nobody starts a night with nothing.
             SupplyRules.TopUp(gm.Supplies, gm.Database.supplies);
 
+            if (!SupplyRules.ShopOpensBefore(nightNo, gm.IsEndless))
+            {
+                StartAfterShop(nightNo);
+                return;
+            }
+            Time.timeScale = 0f;   // nothing happens while shopping (this also stops taps on the tool tray)
+            SupplyShopScreen.Open(gm, () =>
+            {
+                Time.timeScale = 1f;
+                StartAfterShop(nightNo);
+            });
+        }
+
+        // The night itself: Lola Sari's note (story) and then the customers.
+        private void StartAfterShop(int nightNo)
+        {
             if (gm.IsEndless)
             {
                 // Endless Night has no notes. It repeats the hardest night, and the run counts the nights itself.

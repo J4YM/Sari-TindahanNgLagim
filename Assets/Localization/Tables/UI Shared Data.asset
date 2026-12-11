@@ -695,6 +695,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2092801890068725830
+  - m_Id: 14436927230464000
+    m_Key: shop.title
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725831
+  - m_Id: 14436927243046912
+    m_Key: shop.cash
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725832
+  - m_Id: 14436927243046913
+    m_Key: shop.item
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725833
+  - m_Id: 14436927243046914
+    m_Key: shop.have
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725834
+  - m_Id: 14436927243046915
+    m_Key: shop.total
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725835
+  - m_Id: 14436927243046916
+    m_Key: shop.open
+    m_Metadata:
+      m_Items:
+      - rid: 2092801890068725836
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -706,6 +736,30 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: Said when the flashlight is used with no battery left.
+    - rid: 2092801890068725831
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title of the shop shown before a night.
+    - rid: 2092801890068725832
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Shop: the money you have. {0} = amount.'
+    - rid: 2092801890068725833
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Shop row. {0} = supply, {1} = price, {2} = uses per purchase.
+    - rid: 2092801890068725834
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Shop row: uses already owned.'
+    - rid: 2092801890068725835
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Shop: cost of the basket and the money left after it.'
+    - rid: 2092801890068725836
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Shop button: pay and start the night.'
     - rid: 6235838448500211800
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

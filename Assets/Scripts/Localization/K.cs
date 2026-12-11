@@ -54,6 +54,14 @@ namespace Tindahan.Loc
         public const string LogArrived = "log.arrived";                 // {0} customer
         public const string LogToolNoSupply = "log.tool_no_supply";     // {0} tool
         public const string LogBatteryEmpty = "log.battery_empty";
+
+        // The supply shop before a night
+        public const string ShopTitle = "shop.title";
+        public const string ShopCash = "shop.cash";                     // {0} cash
+        public const string ShopItem = "shop.item";                     // {0} name {1} price {2} uses
+        public const string ShopHave = "shop.have";                     // {0} uses owned
+        public const string ShopTotal = "shop.total";                   // {0} basket {1} cash left
+        public const string ShopOpen = "shop.open";
         public const string LogToolNothing = "log.tool_nothing";        // {0} tool
         public const string LogToolFound = "log.tool_found";            // {0} tool {1} tell description
         public const string LogServedHuman = "log.served_human";

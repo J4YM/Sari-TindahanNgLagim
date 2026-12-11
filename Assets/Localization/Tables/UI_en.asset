@@ -716,6 +716,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6235838448500211900
+  - m_Id: 14436927230464000
+    m_Localized: Buy supplies
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14436927243046912
+    m_Localized: 'Cash: {0}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14436927243046913
+    m_Localized: '{0}  {1}  (uses: {2})'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14436927243046914
+    m_Localized: 'Uses left: {0}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14436927243046915
+    m_Localized: 'Total: {0}   Left: {1}'
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
+  - m_Id: 14436927243046916
+    m_Localized: Open the store
+    m_Metadata:
+      m_Items:
+      - rid: 6235838448500211900
   references:
     version: 2
     RefIds:
@@ -860,3 +890,9 @@ MonoBehaviour:
         - id: 9432497120628736
         - id: 9432497120628737
         - id: 14436515618246656
+        - id: 14436927230464000
+        - id: 14436927243046912
+        - id: 14436927243046913
+        - id: 14436927243046914
+        - id: 14436927243046915
+        - id: 14436927243046916

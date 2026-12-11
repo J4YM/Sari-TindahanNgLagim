@@ -67,6 +67,14 @@ namespace Tindahan.EditorTools
             new Entry(K.LogArrived, "Dumating: {0}", "Arrived: {0}", "Log line. {0} = customer description."),
             new Entry(K.LogToolNoSupply, "{0}: ubos na ang supply", "{0}: out of supply", "Log line. {0} = tool name."),
             new Entry(K.LogBatteryEmpty, "Ubos na ang baterya ng flashlight.", "The flashlight battery is empty.", "Said when the flashlight is used with no battery left."),
+
+            // ---- the supply shop before a night ----
+            new Entry(K.ShopTitle, "Bumili ng pangontra", "Buy supplies", "Title of the shop shown before a night."),
+            new Entry(K.ShopCash, "Pera: {0}", "Cash: {0}", "Shop: the money you have. {0} = amount."),
+            new Entry(K.ShopItem, "{0}  {1}  (gamit: {2})", "{0}  {1}  (uses: {2})", "Shop row. {0} = supply, {1} = price, {2} = uses per purchase."),
+            new Entry(K.ShopHave, "Natitirang gamit: {0}", "Uses left: {0}", "Shop row: uses already owned."),
+            new Entry(K.ShopTotal, "Kabuuan: {0}   Matitira: {1}", "Total: {0}   Left: {1}", "Shop: cost of the basket and the money left after it."),
+            new Entry(K.ShopOpen, "Buksan ang tindahan", "Open the store", "Shop button: pay and start the night."),
             new Entry(K.LogToolNothing, "{0}: walang kakaiba", "{0}: nothing unusual", "Log line when a tool shows nothing. {0} = tool name."),
             new Entry(K.LogToolFound, "{0}: {1}", "{0}: {1}", "Log line when a tool reveals a clue. {0} = tool name, {1} = the clue."),
             new Entry(K.LogServedHuman, "Nabenta sa tao", "Served a human", "Log line, end of a visit."),
