@@ -96,12 +96,12 @@ namespace Tindahan.EditorTools
             // category, file key, name, local name, price (centavos), tingi, unit label, deposit, unlock night
             AddProduct("Chichirya", "CornChips", "Corn chips, small pack", "Chipsy", 1200, false, "pack", 0, 1);
             AddProduct("Chichirya", "GarlicCornick", "Garlic cornick", "Mani-Bawang", 800, false, "pack", 0, 1);
-            AddProduct("Chichirya", "Crackers", "Crackers", "Skyflake-style", 750, true, "pack", 0, 1);
+            AddProduct("Chichirya", "Crackers", "Crackers", "Skyflake-style", 800, true, "pack", 0, 1);
             AddProduct("Kendi", "PeanutChoco", "Peanut chocolate bar", "Choco-Mani", 300, true, "piece", 0, 1);
             AddProduct("Kendi", "MilkCandy", "Milk candy", "Kendi", 100, true, "piece", 0, 1);
             AddProduct("Inumin", "Softdrink", "Softdrink, 8 oz bottle", "Sofdrink", 1500, false, "bottle", 500, 1);
             AddProduct("Inumin", "JuicePouch", "Powdered juice", "Juice", 1000, false, "pouch", 0, 1);
-            AddProduct("Inumin", "Coffee3in1", "3-in-1 coffee sachet", "Kopi-Oh", 850, true, "sachet", 0, 1);
+            AddProduct("Inumin", "Coffee3in1", "3-in-1 coffee sachet", "Kopi-Oh", 900, true, "sachet", 0, 1);
             AddProduct("Inumin", "ChocoMalt", "Chocolate malt sachet", "Tsokolate", 900, true, "sachet", 0, 2);
             AddProduct("Pagkain", "Pancit", "Instant pancit canton", "Pansit Kanton", 1600, false, "pack", 0, 1);
             AddProduct("Pagkain", "Sardines", "Canned sardines", "Sardinas", 2400, false, "can", 0, 2);
@@ -347,19 +347,19 @@ namespace Tindahan.EditorTools
         private static void MakeNights()
         {
             // no, customers, anomaly ratio, max items, math, brownout, hints, idRequired, rule tell, rule fil, rule en
-            AddNight(1, 6, 0.25f, 2, MathMode.Add, false, 3, false, "NoReflection",
+            AddNight(1, 4, 0.40f, 2, MathMode.Add, false, 3, false, "NoReflection",
                 "Tingnan ang salamin. Huwag pagbilhan ang walang repleksyon.",
                 "Check the mirror. Never sell to someone with no reflection.");
-            AddNight(2, 8, 0.30f, 3, MathMode.Multiply, false, 3, false, "NoShadow",
+            AddNight(2, 5, 0.45f, 3, MathMode.Multiply, false, 3, false, "NoShadow",
                 "Huwag pagbilhan ang walang anino. Suriin din ang pera.",
                 "Never sell to someone with no shadow. Check the money too.");
-            AddNight(3, 10, 0.35f, 4, MathMode.Tingi, false, 2, false, "SaltFlinch",
+            AddNight(3, 6, 0.50f, 4, MathMode.Tingi, false, 2, false, "SaltFlinch",
                 "May asin at bawang sa ilalim ng counter. Subukan sila.",
                 "Salt and garlic are under the counter. Try them.");
-            AddNight(4, 10, 0.40f, 4, MathMode.Mixed, true, 2, true, "HoofShadow",
+            AddNight(4, 7, 0.55f, 4, MathMode.Mixed, true, 2, true, "HoofShadow",
                 "Kilalanin ang bisita. Ang maling panlaban ay hindi aalis.",
                 "Name your visitor. The wrong counter will not make it leave.");
-            AddNight(5, 12, 0.45f, 5, MathMode.Mixed, true, 2, true, null,
+            AddNight(5, 8, 0.55f, 5, MathMode.Mixed, true, 2, true, null,
                 "Huwag magtiwala sa kahit sino.",
                 "Trust no one.");
         }
@@ -372,6 +372,7 @@ namespace Tindahan.EditorTools
             n.nightNo = no; n.customerCount = count; n.anomalyRatio = ratio;
             n.maxItemsPerOrder = maxItems; n.mathMode = math; n.hasBrownout = brownout;
             n.hintsAllowed = hints; n.idRequired = idRequired;
+            n.endHour = 29f;   // closing time is 5 AM
             n.rules.Add(new NightRule
             {
                 taughtTell = ruleTell == null ? null : tells[ruleTell],

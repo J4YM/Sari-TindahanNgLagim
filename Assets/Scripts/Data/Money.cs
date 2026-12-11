@@ -10,15 +10,16 @@ namespace Tindahan.Data
     {
         public const string PesoSign = "₱";
 
-        /// <summary>750 -> "₱7.50", -1250 -> "-₱12.50".</summary>
+        /// <summary>800 -> "₱8", 750 -> "₱7.50", -1200 -> "-₱12".</summary>
         public static string Format(int centavos)
         {
             string sign = centavos < 0 ? "-" : "";
             int abs = centavos < 0 ? -centavos : centavos;
             int pesos = abs / 100;
             int cents = abs % 100;
-            return sign + PesoSign + pesos.ToString(CultureInfo.InvariantCulture)
-                   + "." + cents.ToString("00", CultureInfo.InvariantCulture);
+            string text = sign + PesoSign + pesos.ToString(CultureInfo.InvariantCulture);
+            // Prices are whole pesos, so centavos only show if there are any (a mistyped amount).
+            return cents == 0 ? text : text + "." + cents.ToString("00", CultureInfo.InvariantCulture);
         }
 
         /// <summary>

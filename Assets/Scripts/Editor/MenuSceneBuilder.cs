@@ -16,20 +16,18 @@ namespace Tindahan.EditorTools
     /// <summary>
     /// Menu: Tindahan > Build Main Menu Scene.
     /// Creates Assets/Scenes/MainMenu.unity laid out like the design mockup: a full-screen night picture,
-    /// the title "SARI" on the right, and the buttons New game, Options, Quit under it
+    /// the title "SARI" on the left, and the buttons New game, Options, Quit under it
     /// (plus Continue above them when a run is in progress). Language and the bestiary live in Options.
     ///
-    /// Art: put the background picture (no text on it) at Assets/Art/UI/MainMenuBackground.png and run this menu again.
-    /// Until then the background is plain dark, and the title is lettering made from a font.
+    /// Art and sound: the looping background video is Assets/Art/UI/MainMenu.mp4; the music and wind are in
+    /// Assets/Audio. MenuAmbience plays them.
     /// </summary>
     public static class MenuSceneBuilder
     {
         private const string ScenePath = "Assets/Scenes/MainMenu.unity";
-        private static readonly string[] BackgroundPaths =
-        {
-            "Assets/Art/UI/MainMenuBackground.png",
-            "Assets/Art/UI/MainMenuBackground.jpg"
-        };
+        private const string VideoPath = "Assets/Art/UI/MainMenuV2.mp4";
+        private const string MusicPath = "Assets/Audio/leberch-horror-music-box-375927.mp3";
+        private const string WindPath = "Assets/Audio/soundreality-wind-blowing-457954.mp3";
 
         private static readonly Color TitleWhite = new Color(0.95f, 0.95f, 0.95f);
         private static readonly Color ButtonText = new Color(0.85f, 0.85f, 0.85f);
@@ -59,7 +57,7 @@ namespace Tindahan.EditorTools
             var titleFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontSetup.TitleFontPath);
             var handFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontSetup.HandFontPath);
 
-            var cam = new GameObject("Main Camera", typeof(Camera));
+            var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             cam.tag = "MainCamera";
             cam.GetComponent<Camera>().clearFlags = CameraClearFlags.SolidColor;
             cam.GetComponent<Camera>().backgroundColor = new Color(0.02f, 0.03f, 0.05f);
@@ -81,12 +79,12 @@ namespace Tindahan.EditorTools
             var menu = root.gameObject.AddComponent<MenuController>();
 
             BuildBackground(root);
-            // ---- the title, on the right: the single word SARI ----
-            TMP_Text title = LocBind.Bind(RegisterSceneBuilder.NewText("Title", root, "", 300, 0.50f, 0.50f, 0.98f, 0.92f), K.MenuTitle);
+            // ---- the title, on the left (the moon in the video is on the right): the single word SARI ----
+            TMP_Text title = LocBind.Bind(RegisterSceneBuilder.NewText("Title", root, "", 300, 0.02f, 0.50f, 0.50f, 0.92f), K.MenuTitle);
             Style(title, titleFont, TitleWhite);
 
             // ---- the buttons, under the title ----
-            RectTransform buttons = RegisterSceneBuilder.NewRect("Buttons", root, 0.58f, 0.06f, 0.90f, 0.44f);
+            RectTransform buttons = RegisterSceneBuilder.NewRect("Buttons", root, 0.10f, 0.06f, 0.42f, 0.44f);
             var column = buttons.gameObject.AddComponent<VerticalLayoutGroup>();
             column.spacing = 6; column.childForceExpandWidth = true; column.childControlWidth = true; column.childControlHeight = true; column.childForceExpandHeight = true;
             column.childAlignment = TextAnchor.MiddleCenter;
@@ -100,8 +98,8 @@ namespace Tindahan.EditorTools
             Button endless = LocBind.Bind(MenuButton(buttons, "Endless", handFont, menu.OnEndlessPressed), K.MenuEndless);
             endless.gameObject.SetActive(false);
 
-            TMP_Text info = RegisterSceneBuilder.NewText("Info", root, "", 30, 0.04f, 0.02f, 0.5f, 0.08f);
-            info.alignment = TextAlignmentOptions.Left;
+            TMP_Text info = RegisterSceneBuilder.NewText("Info", root, "", 30, 0.5f, 0.02f, 0.96f, 0.08f);
+            info.alignment = TextAlignmentOptions.Right;
             info.color = new Color(0.75f, 0.75f, 0.7f);
             info.font = handFont;
             info.raycastTarget = false;
@@ -113,7 +111,7 @@ namespace Tindahan.EditorTools
             RectTransform optionButtons = RegisterSceneBuilder.NewRect("OptionButtons", options, 0.08f, 0.08f, 0.92f, 0.74f);
             var optionColumn = optionButtons.gameObject.AddComponent<VerticalLayoutGroup>();
             optionColumn.spacing = 6; optionColumn.childForceExpandWidth = true; optionColumn.childControlWidth = true; optionColumn.childControlHeight = true; optionColumn.childForceExpandHeight = true;
-            Button language = MenuButton(optionButtons, "Language", handFont, menu.OnLanguagePressed);   // text set by MenuController
+            MenuButton(optionButtons, "Language", handFont, menu.OnLanguagePressed);
             Button bestiaryButton = LocBind.Bind(MenuButton(optionButtons, "Bestiary", handFont, null), K.MenuBestiary);
             LocBind.Bind(MenuButton(optionButtons, "Back", handFont, menu.OnOptionsBack), K.MenuBack);
             options.gameObject.SetActive(false);
@@ -135,7 +133,6 @@ namespace Tindahan.EditorTools
 
             RegisterSceneBuilder.SetRef(menu, "continueButton", cont);
             RegisterSceneBuilder.SetRef(menu, "continueLabel", cont.GetComponentInChildren<TMP_Text>());
-            RegisterSceneBuilder.SetRef(menu, "languageLabel", language.GetComponentInChildren<TMP_Text>());
             RegisterSceneBuilder.SetRef(menu, "infoText", info);
             RegisterSceneBuilder.SetRef(menu, "confirmPanel", confirm.gameObject);
             RegisterSceneBuilder.SetRef(menu, "optionsPanel", options.gameObject);
@@ -155,45 +152,50 @@ namespace Tindahan.EditorTools
             Build();                             // the menu (also writes Build Settings, MainMenu first)
         }
 
-        // The night picture, scaled to cover the screen without stretching, with a dark layer so text stays readable.
-        // With no picture yet, only the dark layer shows.
+        // The night video, scaled to cover the screen without stretching, with a light dark layer so text stays
+        // readable. The same object plays the music and the wind.
         private static void BuildBackground(RectTransform root)
         {
-            Sprite sprite = LoadBackgroundSprite();
-            if (sprite != null)
-            {
-                RectTransform picture = RegisterSceneBuilder.NewRect("Background", root, 0.5f, 0.5f, 0.5f, 0.5f);
-                var image = picture.gameObject.AddComponent<Image>();
-                image.sprite = sprite;
-                image.raycastTarget = false;
-                picture.sizeDelta = new Vector2(1920, 1080);
-                var fitter = picture.gameObject.AddComponent<AspectRatioFitter>();
-                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                fitter.aspectRatio = sprite.rect.width / sprite.rect.height;
-            }
+            RectTransform picture = RegisterSceneBuilder.NewRect("Background", root, 0.5f, 0.5f, 0.5f, 0.5f);
+            var screen = picture.gameObject.AddComponent<RawImage>();
+            screen.color = Color.black;
+            screen.raycastTarget = false;
+            picture.sizeDelta = new Vector2(1920, 1080);
+            var fitter = picture.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = 16f / 9f;
+
+            var ambience = picture.gameObject.AddComponent<MenuAmbience>();
+            RegisterSceneBuilder.SetRef(ambience, "screen", screen);
+            RegisterSceneBuilder.SetRef(ambience, "video", Load<UnityEngine.Video.VideoClip>(VideoPath));
+            RegisterSceneBuilder.SetRef(ambience, "music", LoadStreamingAudio(MusicPath));
+            RegisterSceneBuilder.SetRef(ambience, "wind", LoadStreamingAudio(WindPath));
 
             RectTransform shade = RegisterSceneBuilder.NewRect("Shade", root, 0, 0, 1, 1);
             var shadeImage = shade.gameObject.AddComponent<Image>();
-            shadeImage.color = sprite != null ? new Color(0f, 0f, 0f, 0.15f) : new Color(0.02f, 0.03f, 0.05f, 1f);
+            shadeImage.color = new Color(0f, 0f, 0f, 0.15f);
             shadeImage.raycastTarget = false;
         }
 
-        private static Sprite LoadBackgroundSprite()
+        private static T Load<T>(string path) where T : Object
         {
-            foreach (string path in BackgroundPaths)
-            {
-                if (AssetDatabase.LoadAssetAtPath<Texture2D>(path) == null) continue;
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null) Debug.LogWarning("Main menu file not found: " + path);
+            return asset;
+        }
 
-                // A picture imported as a normal texture must be a Sprite to be used by a UI Image.
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                if (importer.textureType != TextureImporterType.Sprite)
-                {
-                    importer.textureType = TextureImporterType.Sprite;
-                    importer.SaveAndReimport();
-                }
-                return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        // Long sounds are streamed from disk instead of being held in memory (kinder to phones).
+        private static AudioClip LoadStreamingAudio(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (importer != null && importer.defaultSampleSettings.loadType != AudioClipLoadType.Streaming)
+            {
+                AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+                settings.loadType = AudioClipLoadType.Streaming;
+                importer.defaultSampleSettings = settings;
+                importer.SaveAndReimport();
             }
-            return null;
+            return Load<AudioClip>(path);
         }
 
         private static void Style(TMP_Text text, TMP_FontAsset font, Color color)

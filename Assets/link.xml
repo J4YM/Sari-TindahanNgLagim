@@ -1,0 +1,7 @@
+<linker>
+  <!--
+    Android builds (IL2CPP) strip code that looks unused. The save system (sqlite-net) finds the table classes
+    and their fields by reflection, so stripping them breaks saving. Keep all of the game's own code.
+  -->
+  <assembly fullname="Tindahan.Runtime" preserve="all"/>
+</linker>

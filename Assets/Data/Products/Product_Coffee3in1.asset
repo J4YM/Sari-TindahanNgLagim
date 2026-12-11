@@ -16,7 +16,7 @@ MonoBehaviour:
   category: {fileID: 11400000, guid: 164fb580c16c4804988c123de019c6a4, type: 2}
   productName: 3-in-1 coffee sachet
   localName: Kopi-Oh
-  priceCentavos: 850
+  priceCentavos: 900
   depositCentavos: 0
   isTingi: 1
   unitLabel: sachet

@@ -55,7 +55,6 @@ namespace Tindahan.Customers
         {
             switch (tool)
             {
-                case DetectTool.Flashlight: return flashlightBattery > 0;
                 case DetectTool.Garlic: return garlicStock > 0;
                 case DetectTool.Salt: return saltStock > 0;
                 default: return true;
@@ -89,8 +88,8 @@ namespace Tindahan.Customers
 
         private void Consume(DetectTool tool)
         {
-            if (tool == DetectTool.Flashlight) flashlightBattery--;
-            else if (tool == DetectTool.Garlic) garlicStock--;
+            // The flashlight is unlimited; only garlic and salt run out.
+            if (tool == DetectTool.Garlic) garlicStock--;
             else if (tool == DetectTool.Salt) saltStock--;
         }
 

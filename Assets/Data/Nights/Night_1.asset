@@ -15,9 +15,9 @@ MonoBehaviour:
   guid: 71ba3078e3684e2ba24789f7d450a6dc
   nightNo: 1
   startHour: 22
-  endHour: 28
-  customerCount: 6
-  anomalyRatio: 0.25
+  endHour: 29
+  customerCount: 4
+  anomalyRatio: 0.4
   maxItemsPerOrder: 2
   mathMode: 0
   calculatorAllowed: 0

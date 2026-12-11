@@ -65,7 +65,12 @@ namespace Tindahan.Customers
                 case DetectTool.Garlic: effect = customer.gameObject.AddComponent<CounterFlinchTell>(); break;
                 case DetectTool.MoneyCheck: effect = customer.gameObject.AddComponent<MoneyTell>(); break;
                 default:
-                    effect = tell.tellType == TellType.Audio
+                    bool audioByName = tell.name.Contains("HoofSteps") || tell.name.Contains("TikTik") || tell.name.Contains("BabyCry");
+                    bool behaviorByName = tell.name.Contains("WalksBackward") || tell.name.Contains("NoFootsteps") || tell.name.Contains("CigarSmoke")
+                                          || tell.name.Contains("WaistSeam") || tell.name.Contains("BloodshotEyes");
+                    if (behaviorByName) effect = customer.gameObject.AddComponent<BehaviorTell>();
+                    else
+                    effect = (tell.tellType == TellType.Audio || audioByName)
                         ? (TellEffect)customer.gameObject.AddComponent<AudioTell>()
                         : customer.gameObject.AddComponent<GenericTell>();
                     break;

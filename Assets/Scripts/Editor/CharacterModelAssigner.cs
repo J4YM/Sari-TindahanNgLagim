@@ -31,6 +31,11 @@ namespace Tindahan.EditorTools
             count += AssignCreature("Aswang", "Aswang3d");
             count += AssignCreature("Manananggal", "Manananggal3d");
             count += AssignCreature("Tikbalang", "Tikbalang3d");
+            count += AssignCreature("Duwende", "Duwende3d");
+            count += AssignCreature("WhiteLady", "WhiteLady3d");
+            count += AssignCreature("Mangkukulam", "Witch3d");
+            count += AssignCreature("Kapre", "Kapre3d");
+            count += AssignCreature("Tiyanak", "Tyanak3d");
 
             // Money pictures -> DenominationSO.sprite (used by the cash tray).
             int money = 0;
@@ -79,8 +84,12 @@ namespace Tindahan.EditorTools
             if (so == null || model == null) { Debug.LogWarning("Missing creature or model for " + key); return 0; }
             so.model = model;
             // Sizes: Tikbalang is tall; the Manananggal is only a floating torso, so it hovers at eye level.
-            so.modelHeight = key == "Tikbalang" ? 2.4f : key == "Manananggal" ? 1f : 2f;
-            so.modelFloatHeight = key == "Manananggal" ? 0.9f : 0f;
+            // The Duwende is tiny, so it is lifted until its face shows in the window.
+            so.modelHeight = key == "Tikbalang" ? 2.4f : key == "Manananggal" ? 1f : key == "Duwende" ? 0.9f
+                           : key == "WhiteLady" ? 1.8f : key == "Mangkukulam" ? 1.6f : key == "Kapre" ? 2.7f
+                           : key == "Tiyanak" ? 0.7f : 2f;
+            // The small ones are lifted until their face shows in the window.
+            so.modelFloatHeight = key == "Manananggal" ? 0.9f : key == "Duwende" ? 0.7f : key == "Tiyanak" ? 0.8f : 0f;
             EditorUtility.SetDirty(so);
             return 1;
         }

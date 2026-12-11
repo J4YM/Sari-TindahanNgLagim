@@ -299,9 +299,9 @@ namespace Tindahan.Tests
         // ---- Money formatting and keypad parsing ----
 
         [TestCase(750, "₱7.50")]
-        [TestCase(0, "₱0.00")]
+        [TestCase(0, "₱0")]
         [TestCase(5, "₱0.05")]
-        [TestCase(100000, "₱1000.00")]
+        [TestCase(100000, "₱1000")]
         [TestCase(-1250, "-₱12.50")]
         public void Money_Format(int centavos, string expected)
         {

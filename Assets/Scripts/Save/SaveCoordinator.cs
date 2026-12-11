@@ -153,13 +153,10 @@ namespace Tindahan.Save
             Run.status = runStatus;
             if (completed && runStatus == "active")
             {
-                // The next night to play. Endless Night also gives a life back for each night survived.
+                // The next night to play. Both modes give one life back for each night survived (up to 3).
                 Run.current_night = IsEndless ? Run.current_night + 1 : spawner.Night.nightNo + 1;
-                if (IsEndless)
-                {
-                    s.SetLives(EndlessRules.LivesAfterNight(s.Lives));
-                    Run.lives = s.Lives;
-                }
+                s.SetLives(EndlessRules.LivesAfterNight(s.Lives));
+                Run.lives = s.Lives;
             }
 
             Service.EndNight(result, Run);

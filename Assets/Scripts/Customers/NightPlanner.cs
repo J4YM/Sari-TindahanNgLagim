@@ -29,8 +29,27 @@ namespace Tindahan.Customers
             return taught;
         }
 
+        /// <summary>
+        /// The clues the player can learn at all: those the notes taught so far, plus every clue in Lola Sari's
+        /// journal (which shows all creatures from the start). Used by the game, so that every monster can appear.
+        /// </summary>
+        public static HashSet<TellSO> KnowableTells(ContentDatabase db, int nightNo)
+        {
+            HashSet<TellSO> known = TaughtTells(db, nightNo);
+            foreach (CustomerTemplateSO t in db.customerTemplates)
+            {
+                if (t == null || t.creature == null) continue;
+                foreach (CreatureTell ct in t.creature.tells)
+                    if (ct.tell != null) known.Add(ct.tell);
+            }
+            return known;
+        }
+
+        /// <param name="alreadySeen">Optional memory of which monsters have come lately: ones not in it are picked first,
+        /// so every kind shows up before any repeats.</param>
         public static List<CustomerTemplateSO> Plan(NightSO night, ContentDatabase db,
-                                                    ICollection<TellSO> taught, System.Random rng)
+                                                    ICollection<TellSO> taught, System.Random rng,
+                                                    ICollection<CustomerTemplateSO> alreadySeen = null)
         {
             var plan = new List<CustomerTemplateSO>();
 
@@ -64,7 +83,22 @@ namespace Tindahan.Customers
             if (humans.Count == 0 && monsters.Count == 0) monsterCount = 0;   // nobody to pick from: an empty night
             int humanCount = humans.Count == 0 ? 0 : night.customerCount - monsterCount;
 
-            for (int i = 0; i < monsterCount; i++) plan.Add(monsters[rng.Next(monsters.Count)]);
+            // Monsters are drawn like cards from a bag: no repeats until every kind has had its turn.
+            var bag = new List<CustomerTemplateSO>();
+            for (int i = 0; i < monsterCount; i++)
+            {
+                if (bag.Count == 0) bag.AddRange(monsters);
+                List<CustomerTemplateSO> fresh = alreadySeen == null ? bag : bag.FindAll(t => !alreadySeen.Contains(t));
+                if (fresh.Count == 0)
+                {
+                    foreach (CustomerTemplateSO m in bag) alreadySeen.Remove(m);   // everyone has had a turn: start over
+                    fresh = bag;
+                }
+                CustomerTemplateSO pick = fresh[rng.Next(fresh.Count)];
+                bag.Remove(pick);
+                if (alreadySeen != null) alreadySeen.Add(pick);
+                plan.Add(pick);
+            }
             for (int i = 0; i < humanCount; i++) plan.Add(humans[rng.Next(humans.Count)]);
 
             Shuffle(plan, rng);
