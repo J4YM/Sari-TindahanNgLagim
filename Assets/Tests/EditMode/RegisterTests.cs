@@ -52,6 +52,20 @@ namespace Tindahan.Tests
             return t;
         }
 
+        // ---- what the receipt shows ----
+
+        [Test]
+        public void TotalEntered_IsWhatThePlayerTyped_EvenWhenWrong()
+        {
+            var order = new Order();
+            order.Add(Product(300), 3);    // the real total is P9.00
+            var session = new RegisterSession(order, Tray(Denom(2000)));
+
+            session.SubmitTotal(800);      // the player's mistake
+
+            Assert.AreEqual(800, session.TotalEntered);
+        }
+
         // ---- rule 1: totals ----
 
         [Test]

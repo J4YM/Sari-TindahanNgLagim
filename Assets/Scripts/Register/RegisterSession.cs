@@ -25,7 +25,8 @@ namespace Tindahan.Register
         /// <summary>ERD rule 2: change_expected = tendered - total_due.</summary>
         public int ChangeExpected => Tendered.TotalCentavos - TotalDue;
 
-        private int totalEntered;
+        /// <summary>The total the player typed (centavos), right or wrong. 0 until step 1 is done.</summary>
+        public int TotalEntered { get; private set; }
 
         public RegisterSession(Order order, MoneyTray tendered)
         {
@@ -45,7 +46,7 @@ namespace Tindahan.Register
         {
             if (Phase != RegisterPhase.EnteringTotal)
                 throw new InvalidOperationException("The total was already entered.");
-            totalEntered = centavos;
+            TotalEntered = centavos;
             Phase = RegisterPhase.MakingChange;
         }
 
@@ -57,7 +58,7 @@ namespace Tindahan.Register
             if (given == null) throw new ArgumentNullException(nameof(given));
 
             Phase = RegisterPhase.Done;
-            return new SaleResult(Order, Tendered, given, totalEntered, secondsTaken);
+            return new SaleResult(Order, Tendered, given, TotalEntered, secondsTaken);
         }
 
         /// <summary>Step 3 with a typed amount (keypad) instead of coins and bills.</summary>
@@ -67,7 +68,7 @@ namespace Tindahan.Register
                 throw new InvalidOperationException("Enter the total before giving change.");
 
             Phase = RegisterPhase.Done;
-            return new SaleResult(Order, Tendered, changeCentavos, totalEntered, secondsTaken);
+            return new SaleResult(Order, Tendered, changeCentavos, TotalEntered, secondsTaken);
         }
     }
 }

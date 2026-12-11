@@ -19,7 +19,7 @@ namespace Tindahan.Loc
         public static void Initialize() =>
             LocalizationSettings.InitializationOperation.WaitForCompletion();
 
-        /// <summary>The text for a key in the current language. Example: UiText.Get(K.RegPaid, "₱20.00").</summary>
+        /// <summary>The text for a key in the current language. Example: UiText.Get(K.RegEach, "₱5.00").</summary>
         public static string Get(string key, params object[] args) =>
             LocalizationSettings.StringDatabase.GetLocalizedString(
                 K.TableName, key, LocalizationSettings.SelectedLocale,

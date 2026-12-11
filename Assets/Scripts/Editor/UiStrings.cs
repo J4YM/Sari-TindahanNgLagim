@@ -94,7 +94,7 @@ namespace Tindahan.EditorTools
             new Entry(K.HintNone, "Wala akong maramdaman...", "I feel nothing in particular...", "Hint when nothing has been taught yet."),
 
             // ---- cash register ----
-            new Entry(K.RegPaid, "Bayad: {0}", "Paid: {0}", "Top of the register: the money the customer handed over. {0} = amount."),
+            new Entry(K.RegPaid, "Bayad", "Paid", "Receipt row: the money the customer handed over."),
             new Entry(K.RegPromptTotal, "Kabuuan", "Total", "Keypad title while typing the total of the order."),
             new Entry(K.RegPromptChange, "Sukli", "Change", "Keypad title while typing the change to give back. 'Sukli' is the everyday word."),
             new Entry(K.RegTapForPrice, "(pindutin para sa presyo)", "(tap for price)", "Under an item on the counter until it is tapped."),

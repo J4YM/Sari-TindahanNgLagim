@@ -7,7 +7,7 @@ namespace Tindahan.Customers
     /// Tells you notice with your own eyes and ears, no tool needed. Chosen by the TellSO name:
     ///   WalksBackward   the customer shuffles in facing away from the window
     ///   NoFootsteps     the customer walks in without any footstep sound
-    ///   CigarSmoke      grey smoke curls up from the face (Kapre)
+    ///   CigarSmoke      now and then a short puff of grey smoke curls up from the face (Kapre)
     ///   WaistSeam       a cloth belt / seam shows at the waist
     ///   (Bloodshot eyes is only a red herring in the notes; floating red dots looked wrong, so it has no visual.)
     /// </summary>
@@ -35,7 +35,7 @@ namespace Tindahan.Customers
             main.startLifetime = 2.2f; main.startSpeed = 0.25f; main.startSize = 0.12f;
             main.startColor = new Color(0.75f, 0.75f, 0.75f, 0.35f);
             main.maxParticles = 20; main.simulationSpace = ParticleSystemSimulationSpace.World;
-            var emission = ps.emission; emission.rateOverTime = 8f;
+            var emission = ps.emission; emission.rateOverTime = 0f;   // nothing on its own: see Puff
             var shape = ps.shape; shape.angle = 12f; shape.radius = 0.03f;
             var size = ps.sizeOverLifetime; size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 4f));
@@ -50,6 +50,24 @@ namespace Tindahan.Customers
             pr.mesh = SphereMesh();
             pr.sharedMaterial = Resources.Load<Material>("SmokePuff");   // made by the scene builder
             pr.shadowCastingMode = ShadowCastingMode.Off;
+
+            if (Application.isPlaying) StartCoroutine(Puff(ps));
+        }
+
+        // A smoker's rhythm, so it is a clue to catch and not a chimney: a short draw of smoke a few seconds
+        // after arriving, then a long pause before the next one.
+        private System.Collections.IEnumerator Puff(ParticleSystem smoke)
+        {
+            yield return new WaitForSeconds(Random.Range(3f, 5f));
+            while (smoke != null)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    smoke.Emit(1);
+                    yield return new WaitForSeconds(0.18f);
+                }
+                yield return new WaitForSeconds(Random.Range(9f, 15f));
+            }
         }
 
         // A small cloth knot with two hanging tails, tied at the waist on the side facing Berto.

@@ -7,14 +7,16 @@ using Tindahan.Data;
 using Tindahan.Loc;
 using Tindahan.Player;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Tindahan.Game
 {
     /// <summary>
-    /// The full walkthrough at the start of Night 1, before the first customer. It darkens the screen, lights up
-    /// one thing at a time with a gold frame and an arrow, and explains it. The first step asks the player to
-    /// press "Tend the counter" for real; the last one is about Lola Sari's journal. Can be skipped.
+    /// The full walkthrough at the start of Night 1, before the first customer. It always runs the first time.
+    /// First the player walks around the store and takes the post at the counter for real. Then the screen
+    /// darkens and one thing at a time is lit with a gold frame and an arrow; a tap anywhere goes on. The last
+    /// step is about Lola Sari's journal. There is a Skip button (Backspace on PC).
     /// </summary>
     public class NightGuide : MonoBehaviour
     {
@@ -36,6 +38,13 @@ namespace Tindahan.Game
 
         /// <summary>True when the walk / counter key should not work (every step except "tend the counter").</summary>
         public static bool BlocksInteract { get; private set; }
+
+        /// <summary>True during the first step, when the player may walk and look around.</summary>
+        public static bool FreeWalk { get; private set; }
+
+        private const float TapDelay = 0.35f;   // so one quick double tap does not jump over a step
+        private float stepStartedAt;
+        private TMP_Text hint;
 
         public static bool AlreadyDone => PlayerPrefs.GetInt(DoneKey, 0) == 1;
         public static void Reset() => PlayerPrefs.DeleteKey(DoneKey);
@@ -59,7 +68,7 @@ namespace Tindahan.Game
         /// <summary>Runs the walkthrough, then calls `done`.</summary>
         public void Run(Action done) => StartCoroutine(Walkthrough(done));
 
-        private void OnDisable() { IsOpen = false; BlocksInteract = false; }
+        private void OnDisable() { IsOpen = false; BlocksInteract = false; FreeWalk = false; }
 
         private IEnumerator Walkthrough(Action done)
         {
@@ -67,8 +76,9 @@ namespace Tindahan.Game
             skipPressed = false;
             Build();
 
-            // The player starts out in the store, away from the counter, and has to take the post.
-            if (playerMode.Current == PlayerModeController.Mode.Serving) playerMode.Toggle();
+            // The player starts out in the store, away from the counter, free to walk, and has to take the post.
+            FreeWalk = true;
+            playerMode.StartWalkingAway();
 
             List<Step> steps = Steps();
             for (int i = 0; i < steps.Count && !skipPressed; i++)
@@ -80,19 +90,27 @@ namespace Tindahan.Game
                 count.text = (i + 1) + " / " + steps.Count;
                 title.color = step.Important ? new Color(1f, 0.45f, 0.35f) : new Color(1f, 0.85f, 0.45f);
                 nextButton.gameObject.SetActive(!step.WaitForCounter);
+                // While walking nothing is darkened or blocked: the joystick and the buttons all work.
+                foreach (RectTransform d in dims) d.gameObject.SetActive(!step.WaitForCounter);
+                hint.text = step.WaitForCounter ? "" : T("Pindutin kahit saan para magpatuloy", "Tap anywhere to continue");
+                if (!step.WaitForCounter) FreeWalk = false;
                 nextLabel.text = i == steps.Count - 1 ? T("Simulan ang gabi", "Start the night") : T("Susunod", "Next");
                 holeBlocker.gameObject.SetActive(!step.WaitForCounter);   // elsewhere the lit button must not act
 
                 nextPressed = false;
+                stepStartedAt = Time.unscaledTime;
                 yield return null;   // let the screen settle before measuring
                 while (!skipPressed && !(step.WaitForCounter ? playerMode.Current == PlayerModeController.Mode.Serving : nextPressed))
                 {
                     Highlight(step.Target != null ? step.Target() : null, step.Important);
+                    if (step.WaitForCounter) PlaceBanner();
+                    ReadKeys(step);
                     yield return null;
                 }
             }
 
             // Whatever happened, end up standing at the counter.
+            FreeWalk = false;
             BlocksInteract = false;
             if (playerMode.Current == PlayerModeController.Mode.Walking) playerMode.Toggle();
 
@@ -112,8 +130,10 @@ namespace Tindahan.Game
                 list.Add(new Step { Target = target, Title = T(titleFil, titleEn), Body = T(fil, en), WaitForCounter = wait, Important = important });
 
             Add(() => Of(modeButton), "Maligayang pagdating, Berto", "Welcome, Berto",
-                "Ito ang tindahan ni Lola. Ang una mong gagawin: pumwesto sa counter.\n\nPindutin ang may ilaw na button para magbantay ng tindahan (E sa PC).",
-                "This is Lola's store. First thing to do: take your place at the counter.\n\nPress the lit button to tend the counter (E on PC).", wait: true);
+                TouchMode.IsTouch ? "Ito ang tindahan ni Lola. Lumapit sa counter gamit ang joystick, tapos pindutin ang may ilaw na button para magbantay."
+                                  : "Ito ang tindahan ni Lola. Lumapit sa counter (WASD), tapos pindutin ang E para magbantay.  (Backspace: laktawan)",
+                TouchMode.IsTouch ? "This is Lola's store. Walk to the counter with the joystick, then press the lit button to tend it."
+                                  : "This is Lola's store. Walk to the counter (WASD), then press E to tend it.  (Backspace: skip)", wait: true);
             Add(() => Of(hearts), "Mga Buhay", "Your Lives",
                 "Tatlong puso. Mawawalan ka ng isa kapag nabentahan mo ang isang halimaw. Isa ang bumabalik pagkatapos ng bawat gabi.",
                 "Three hearts. You lose one if you sell to a monster. One comes back after each night.");
@@ -196,6 +216,25 @@ namespace Tindahan.Game
             return null;
         }
 
+        // ---------------------------------------------------------------- input
+
+        // A tap on the dark screen, the lit area or the card (or Space / Enter) goes to the next step.
+        private void Tapped()
+        {
+            if (Time.unscaledTime - stepStartedAt >= TapDelay) nextPressed = true;
+        }
+
+        private void ReadKeys(Step step)
+        {
+            Keyboard keys = Keyboard.current;
+            if (keys == null) return;
+            if (keys.backspaceKey.wasPressedThisFrame) skipPressed = true;   // the mouse is locked while walking
+            if (!step.WaitForCounter && (keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)) Tapped();
+        }
+
+        // While walking, the instruction is a strip along the top that leaves the controls free.
+        private void PlaceBanner() => Place(card, 0.2f, 0.62f, 0.8f, 0.9f);
+
         // ---------------------------------------------------------------- drawing
 
         private void Highlight(Rect? target, bool important)
@@ -272,10 +311,20 @@ namespace Tindahan.Game
             count.color = new Color(1f, 0.94f, 0.8f, 0.7f);
 
             nextButton = MakeButton("Next", card, 0.62f, 0.04f, 0.95f, 0.2f, "UI/Button_Serve", out nextLabel);
-            nextButton.onClick.AddListener(() => nextPressed = true);
+            nextButton.onClick.AddListener(Tapped);
+            hint = Label("Hint", card, 0.46f, 0.05f, 0.61f, 0.19f, 20, TextAlignmentOptions.Center, FontStyles.Italic);
+            hint.color = new Color(1f, 0.94f, 0.8f, 0.65f);
+            foreach (RectTransform area in new[] { dims[0], dims[1], dims[2], dims[3], holeBlocker, card }) TapToContinue(area);
             Button skip = MakeButton("Skip", card, 0.24f, 0.05f, 0.45f, 0.18f, "UI/Button_Wood", out TMP_Text skipLabel);
             skipLabel.text = T("Laktawan", "Skip");
             skip.onClick.AddListener(() => skipPressed = true);
+        }
+
+        private void TapToContinue(RectTransform area)
+        {
+            var button = area.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(Tapped);
         }
 
         private static Image Box(string name, Transform parent, Color color, bool blocks)

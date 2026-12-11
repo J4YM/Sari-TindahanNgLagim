@@ -21,6 +21,15 @@ namespace Tindahan.Customers
             }
             if (clip == null) return;
 
+            // The baby's cry sounds far away. It gets its own child object, so the muffling affects only it.
+            if (Tell.name.Contains("BabyCry"))
+            {
+                var cry = new GameObject("DistantCry");
+                cry.transform.SetParent(transform, false);
+                cry.AddComponent<DistantCry>().Play(clip);
+                return;
+            }
+
             AudioSource source = gameObject.AddComponent<AudioSource>();
             source.clip = clip;
             source.loop = true;
@@ -36,8 +45,7 @@ namespace Tindahan.Customers
                 source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, AnimationCurve.Linear(0f, 0f, 1f, 1f));
             }
             Tindahan.Game.SoundChannel.Attach(source, Tindahan.Game.SoundGroup.Effects);
-            // The baby only starts crying once it has been at the grille a moment.
-            if (Tell.name.Contains("BabyCry")) source.PlayDelayed(2.5f); else source.Play();
+            source.Play();
         }
     }
 }

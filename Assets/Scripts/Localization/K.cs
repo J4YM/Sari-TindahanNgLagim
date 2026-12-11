@@ -81,7 +81,7 @@ namespace Tindahan.Loc
         public const string HintNone = "hint.none";
 
         // ---- cash register ----
-        public const string RegPaid = "register.paid";                  // {0} amount
+        public const string RegPaid = "register.paid";
         public const string RegPromptTotal = "register.prompt_total";
         public const string RegPromptChange = "register.prompt_change";
         public const string RegTapForPrice = "register.tap_for_price";
